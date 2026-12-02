@@ -42,7 +42,7 @@
   <div class="wrap narrow">
     <h1>Gizlilik Politikası</h1>
     <p class="lead">Bu politika, Nova Rush mobil oyununun hangi bilgileri neden topladığını, kimin işlediğini, ne kadar süre sakladığını ve hangi seçeneklerin olduğunu anlatır.</p>
-    <p class="updated">Son güncelleme: <time datetime="2026-11-09">9 Kasım 2026</time></p>
+    <p class="updated">Son güncelleme: <time datetime="2026-12-02">2 Aralık 2026</time></p>
     
 <nav class="toc" aria-label="İçindekiler"><ol>
 <li><a href="#who">Biz kimiz</a></li><li><a href="#summary">Özet</a></li><li><a href="#collect">Ne topluyoruz, neden</a></li>
@@ -61,6 +61,7 @@
 <li>Adını, telefon numaranı, rehberini, fotoğraflarını ya da tam konumunu <b>istemeyiz</b>.</li>
 <li>Oyun <b>anonim oyun istatistikleri</b> kaydedebilir (örneğin seferin bittiği dalga, oturumun ne kadar sürdüğü, hangi kartları seçtiğin). App Store sürümünde, nerede yaşarsan yaşa, <b>sen onay verene kadar kapalıdır</b>: oyun sana bir kez sorar ve <b>Paylaş</b>'ı seçmedikçe hiçbir şey kaydedilmez. İstediğin zaman <b>Ayarlar &gt; Gizlilik</b>'ten açıp kapatabilirsin.</li>
 <li>İlerlemeyi kaydetmek, oyunun nasıl oynandığını ölçmek, çökmeleri bulmak ve reklam göstermek için Google hizmetlerini (Firebase ve AdMob), satın almalar için Apple'ın App Store'unu kullanırız.</li>
+<li>iPhone'da <b>Game Center</b>'a girişliysen oyun, başarımlarını ve skorlarını görebilmen ve diğer oyuncularla karşılaştırabilmen için Apple'ın Game Center'ına gönderir. Apple bunu kendi gizlilik politikasına göre işler; Apple Hesabını, e-posta adresini ya da Game Center arkadaş listeni almayız.</li>
 <li>Reklamlar sadece sen izin verirsen kişiselleştirilir (Apple'ın takip izni penceresi ve AEA, Birleşik Krallık ve İsviçre'de Google'ın onay formu).</li>
 <li>Hesabını ve verilerini istediğin zaman silebilirsin: oyunda Ayarlar'dan ya da <a href="delete-account.html">hesap silme sayfamızdan</a>.</li>
 <li>Kişisel verilerini para karşılığı satmayız.</li>
@@ -77,6 +78,7 @@
 <tr><td>Firebase kurulum kimliği</td><td>Oyun ayarlarını uzaktan göndermek</td><td>Google (Firebase Remote Config)</td><td>Hayır</td></tr>
 <tr><td>Çökme raporları ve cihaz durumu, sadece ayar açıkken</td><td>Çökmeleri bulup düzeltmek</td><td>Google (Firebase Crashlytics)</td><td>Hayır</td></tr>
 <tr><td>Reklam kimliği (sadece izinle), IP adresi, cihaz bilgisi, reklam etkileşimleri</td><td>Reklam göstermek, ölçmek, sınırlamak; dolandırıcılığı önlemek</td><td>Google (AdMob)</td><td>Sadece takibe izin verirsen</td></tr>
+<tr><td>Açılan başarımlar, liderlik tablosu skorları (en iyi sektör, sonsuz mod dalgası, haftalık Boss Rush süresi, haftalık öldürme)</td><td>Game Center başarımları ve liderlik tabloları</td><td>Apple (Game Center)</td><td>Hayır</td></tr>
 <tr><td>İşlem kimliği, ürün kimliği, satın alma tarihi</td><td>Satın alınanları teslim etmek ve geri yüklemek</td><td>Apple (App Store / StoreKit)</td><td>Hayır</td></tr>
 <tr><td>Bize yazarsan e-posta adresin ve mesajın</td><td>Destek ve gizlilik taleplerini yanıtlamak</td><td>Biz (e-posta sağlayıcısı)</td><td>Hayır</td></tr>
 </tbody></table></div>
@@ -87,9 +89,10 @@
 <h3>3.2 Apple ya da Google ile giriş (isteğe bağlı)</h3>
 <p>Ayarlar'da <b>Hesabını bağla</b>'yı seçip <b>Apple</b> ya da <b>Google</b> ile giriş yaparsan giriş, Apple'ın ya da Google'ın kendi ekranında yapılır; şifreni hiçbir zaman görmeyiz. O sağlayıcıdan bir hesap kimliği ve sağlayıcı paylaşırsa bir e-posta adresi alırız (Apple ile Giriş'te gerçek adresin yerine özel bir yönlendirme adresi paylaşmayı seçebilirsin). Bunu sadece ilerlemeni başka bir cihazda geri getirebilmen ve silme istersen hesabını bulabilmemiz için kullanırız. Girişin kendisi <a href="https://www.apple.com/tr/legal/privacy/" rel="noopener">Apple'ın</a> ya da <a href="https://policies.google.com/privacy?hl=tr" rel="noopener">Google'ın</a> gizlilik politikasına tabidir.</p>
 <h3>3.3 Bulut kayıt (Cloud Firestore)</h3>
-<p>Kaydın, kullanıcı kimliğinle Cloud Firestore'da saklanır: ilerleme (sektörler, seviyeler, açılanlar), oyun içi paralar ve eşyalar, ayarlar, yaptığın satın almaların kayıtları (hiç kaybolmasınlar diye), zaman bilgileri ve uygulama sürümü. Güvenlik kuralları her oyuncunun sadece kendi kaydını okuyup yazmasına izin verir.</p>
+<p>Kaydın, kullanıcı kimliğinle Cloud Firestore'da saklanır: ilerleme (sektörler, seviyeler, açılanlar), oyun içi paralar ve eşyalar, ayarlar, yaptığın satın almaların kayıtları (hiç kaybolmasınlar diye), Nova Pass sezon ilerlemen, oyun içi tekliflerin durumu (hangilerinin gösterildiği, ne zaman bittikleri, ne zaman yeniden çıkabilecekleri), bölüm 3.9'da anlatılan Game Center bilgisi, zaman bilgileri ve uygulama sürümü. Güvenlik kuralları her oyuncunun sadece kendi kaydını okuyup yazmasına izin verir.</p>
+<p>Bazı oyun içi teklifler nasıl oynadığına göre çıkar; örneğin aynı bossa üst üste üç kez yenildiğinde, bir sektörü ilk kez bitirdiğinde ya da birkaç gün aradan sonra geri döndüğünde. Bunu oyun, cihazında, kaydına bakarak ve her oyuncu için aynı olan sabit kurallarla belirler. Hiçbir reklam profili ya da üçüncü taraf işin içinde değildir ve bir teklifin fiyatı sana özel olarak asla değiştirilmez.</p>
 <h3 id="stats">3.4 Anonim oyun istatistikleri</h3>
-<p>Zorluğu dengelemek ve oyunun nerede fazla zor ya da fazla kolay olduğunu bulmak için oyun şu tür oyun olaylarını kaydedebilir: oturumun başlaması ve ne kadar sürdüğü; seferin başlaması ve bitmesi (sektör, ulaşılan dalga, zafer mi ölüm mü yoksa çıkış mı olduğu, son vuruşu neyin yaptığı, sefer süresi, gemi, seviye ve öldürme sayısı); seviye atlayınca hangi kartları seçtiğin; açılan sandıklar; gösterilen ya da kabul edilen reklam teklifleri; mağazanın açılması; gösterilen ya da geçilen öğretici ipuçları.</p>
+<p>Zorluğu dengelemek ve oyunun nerede fazla zor ya da fazla kolay olduğunu bulmak için oyun şu tür oyun olaylarını kaydedebilir: oturumun başlaması ve ne kadar sürdüğü; seferin başlaması ve bitmesi (sektör, ulaşılan dalga, zafer mi ölüm mü yoksa çıkış mı olduğu, son vuruşu neyin yaptığı, sefer süresi, gemi, seviye ve öldürme sayısı); seviye atlayınca hangi kartları seçtiğin; açılan sandıklar; ulaşılan Nova Pass kademeleri, alınan ödüller ve Premium satın alımı; gösterilen, kapatılan, satın alınan ya da süresi biten oyun içi teklifler; gösterilen ya da kabul edilen reklam teklifleri; mağazanın açılması; gösterilen ya da geçilen öğretici ipuçları.</p>
 <p>Her olayda sadece olayın adı, zamanı, her oturumda değişen rastgele bir kimlik, oyun sürümü ve yukarıdakiler gibi oyun bilgileri bulunur. Adın, e-postan, Oyuncu Kimliğin, reklam kimliğin ya da başka bir cihaz kimliği <b>yoktur</b>; serbest metin de yoktur.</p>
 <ul>
 <li><b>Nerede tutulur:</b> cihazında, oyunun kendi depolama alanında (kendiliğinden dönen birkaç küçük dosya; eski olayların üzerine yenileri yazılır). Daha sonraki bir sürümde, ayar açıkken aynı olaylar Google Analytics for Firebase'e de gönderilecek (bölüm 3.5). Bu değişiklik yayınlanmadan önce bu politikayı güncelleriz.</li>
@@ -105,6 +108,15 @@
 <p>Oyun çökerse ve oyun istatistikleri ayarı açıksa Crashlytics bir çökme raporu gönderir: hata izi, cihaz modeli, işletim sistemi sürümü, boş bellek ve disk alanı, çökme anındaki uygulama durumu ve kurulum kimlikleri. Bunu sadece hataları bulup düzeltmek için kullanırız. Ayar kapalıyken çökme raporu gönderilmez.</p>
 <h3>3.8 Destek ve gizlilik talepleri</h3>
 <p>Bize e-posta gönderirsen e-posta adresini ve yazdıklarını alır, sana cevap vermek için kullanırız.</p>
+<h3 id="gamecenter">3.9 Game Center (Apple)</h3>
+<p>Game Center isteğe bağlıdır. iPhone'da oyun, cihazında zaten girişli olan Game Center hesabını kullanır (iOS <b>Ayarlar &gt; Game Center</b>); ayrı bir girişi yoktur ve başka hiçbir bilgi istemez. Girişli değilsen oyun, başarımlar ve liderlik tabloları olmadan aynı şekilde çalışır.</p>
+<ul>
+<li><b>Oyunun Apple'a gönderdikleri:</b> her başarımdaki ilerlemen ve dört liderlik tablosundaki skorların: ulaştığın en iyi sektör, sonsuz moddaki en iyi dalga, haftalık Boss Rush bitirme süresi ve bu hafta tek seferdeki en çok öldürme. İki haftalık tablo her pazartesi 00:00 UTC'de sıfırlanır. İlk girişinde, daha önce kazandığın başarımlar ve en iyi skorlar bir kez gönderilir; böylece eski ilerlemen de sayılır.</li>
+<li><b>Kimler görür:</b> iOS'taki Game Center profil gizlilik ayarlarına bağlı olarak diğer oyuncular başarımlarını ve skorlarını görebilir. Liderlik tablosu kayıtlarını (Game Center takma adı ve skor) Apple'ın araçlarında her oyuncu gibi biz de görebiliriz; bunları saklamayız. Apple Hesabını, e-posta adresini ya da Game Center arkadaş listeni almayız.</li>
+<li><b>Oyunun sakladıkları:</b> aynı başarımı iki kez göndermemek için kaydın, Game Center oyuncu kimliğinden türetilmiş kısa ve geri çevrilemez bir kodu (kimliğin kendisini asla değil) ve hangi başarımların ve en iyi skorların Game Center'a zaten gönderildiğini tutar. Bu bilgi kaydınla birlikte cihazında ve bulut kayıt açıksa bulut kaydımızda (Cloud Firestore) saklanır. Hesabınla birlikte silinir. Game Center verileri Google Analytics'e, Crashlytics'e ya da AdMob'a gönderilmez.</li>
+<li><b>Nasıl durdurursun:</b> iOS <b>Ayarlar &gt; Game Center</b>'dan Game Center oturumunu kapat ya da cihazda Game Center'ı kapat. Oyun çalışmaya devam eder.</li>
+</ul>
+<p>Game Center'ın kendisi (Game Center hesabın, takma adın, arkadaşların, başarımların ve skorların) Apple tarafından <a href="https://www.apple.com/tr/legal/privacy/" rel="noopener">Apple'ın gizlilik politikasına</a> göre işletilir.</p>
 
 <h2 id="ads">4. Reklam, takip ve onay (Google AdMob)</h2>
 <p>Nova Rush ücretsizdir; reklamlar ve isteğe bağlı satın almalarla finanse edilir. Google AdMob ile şunları gösteririz:</p>
@@ -120,7 +132,7 @@
 
 <h2 id="legal">6. Hukuki sebepler (KVKK, GDPR ve benzeri yasalar)</h2>
 <ul>
-<li><b>Sözleşmenin kurulması ve ifası</b> (KVKK md. 5/2-c; GDPR md. 6/1-b): oyunu çalıştırmak, hesabın, bulut kayıt, hesap bağlama ve satın alınanları teslim etmek.</li>
+<li><b>Sözleşmenin kurulması ve ifası</b> (KVKK md. 5/2-c; GDPR md. 6/1-b): oyunu çalıştırmak, hesabın, bulut kayıt, hesap bağlama, Game Center başarımları ve skorları (Game Center kullanıyorsan) ve satın alınanları teslim etmek.</li>
 <li><b>Meşru menfaat</b> (KVKK md. 5/2-f; GDPR md. 6/1-f): güvenlik, hile ve dolandırıcılığı önleme, uzak ayarlar ve yalnızca test sürümlerinde oyun istatistikleri, analitik ve çökme raporları (varsayılan olarak açık; tek seferlik bildirim ve bölüm 3.4'teki kapatma düğmesiyle).</li>
 <li><b>Açık rıza</b> (KVKK md. 5/1; GDPR md. 6/1-a): App Store sürümünde, her ülkede, oyun istatistikleri, analitik ve çökme raporları (sadece Paylaş'ı seçtikten sonra) ile kişiselleştirilmiş reklam ve takip (ATT ve onay formu). Rızanı istediğin zaman Ayarlar &gt; Gizlilik'ten geri çekebilirsin; bu, önceki işlemeleri etkilemez.</li>
 <li><b>Hukuki yükümlülük</b> (KVKK md. 5/2-ç; GDPR md. 6/1-c): vergi ya da tüketici mevzuatının gerektirdiği yerlerde satın alma kayıtlarını saklamak ve yetkili makamların taleplerini yanıtlamak.</li>
@@ -128,7 +140,7 @@
 <p>Veriler elektronik ortamda; oyun, mağazaların giriş ve satın alma sistemleri ve bize gönderdiğin e-postalar aracılığıyla toplanır.</p>
 
 <h2 id="share">7. Veriler kime aktarılır</h2>
-<p>Verileri sadece bizim adımıza işleyen ya da senin etkileşime girdiğin hizmet sağlayıcılarla paylaşırız: <b>Google</b> (Firebase Authentication, Cloud Firestore, Google Analytics for Firebase, Remote Config, Crashlytics, AdMob ve Google ile Giriş) ve <b>Apple</b> (App Store, StoreKit ve Apple ile Giriş). Kişiselleştirilmiş reklamlara izin verirsen Google ve reklam ortakları verileri kendi politikalarına göre kullanabilir. Yasa gerektirirse yetkili makamlarla, oyun yeni bir sahibe devredilirse de (yeni sahip bu politikaya bağlı olur) o kişiyle paylaşabiliriz.</p>
+<p>Verileri sadece bizim adımıza işleyen ya da senin etkileşime girdiğin hizmet sağlayıcılarla paylaşırız: <b>Google</b> (Firebase Authentication, Cloud Firestore, Google Analytics for Firebase, Remote Config, Crashlytics, AdMob ve Google ile Giriş) ve <b>Apple</b> (App Store, StoreKit ve Apple ile Giriş; Game Center kullanıyorsan Game Center: başarımlar ve skorlar). Kişiselleştirilmiş reklamlara izin verirsen Google ve reklam ortakları verileri kendi politikalarına göre kullanabilir. Yasa gerektirirse yetkili makamlarla, oyun yeni bir sahibe devredilirse de (yeni sahip bu politikaya bağlı olur) o kişiyle paylaşabiliriz.</p>
 <p>Sağlayıcı politikaları: <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase</a>, <a href="https://policies.google.com/privacy?hl=tr" rel="noopener">Google</a>, <a href="https://www.apple.com/tr/legal/privacy/" rel="noopener">Apple</a>.</p>
 
 <h2 id="transfer">8. Yurt dışına aktarım</h2>
@@ -137,6 +149,7 @@
 <h2 id="retention">9. Saklama süreleri</h2>
 <ul>
 <li><b>Hesap ve bulut kayıt:</b> hesabın var olduğu sürece. Hesabını silince kaydını 30 gün içinde sileriz; Google silinen Authentication verilerini 180 gün içinde sistemlerinden kaldırır.</li>
+<li><b>Kaydındaki Game Center bilgisi</b> (Game Center oyuncu kimliğinden türetilen kısa kod ve hangi başarımların ve skorların zaten gönderildiği): kaydın durduğu sürece, yani hesabın var olduğu sürece; hesapla birlikte silinir. Game Center'a gönderilen başarımları ve skorları Apple kendi politikasına göre saklar.</li>
 <li><b>Cihazındaki oyun istatistikleri:</b> yeni olaylar üzerine yazılana kadar (oyun sadece birkaç küçük dosya tutar), oyunda hesabını silene ya da oyunu kaldırana kadar.</li>
 <li><b>Google Analytics'teki analitik:</b> olay düzeyindeki veriler 14 ay saklanır (kullandığımız saklama ayarı), sonra silinir. Seni tanımlayamayan toplu raporlar daha uzun tutulabilir.</li>
 <li><b>Çökme raporları:</b> 90 gün.</li>
@@ -151,6 +164,7 @@
 <li><b>Oyun istatistikleri, analitik ve çökme raporları:</b> Ayarlar &gt; Gizlilik &gt; Anonim oyun istatistiklerini paylaş.</li>
 <li><b>Reklam onayı (AEA/Birleşik Krallık/İsviçre):</b> Ayarlar &gt; Gizlilik &gt; Gizlilik seçenekleri.</li>
 <li><b>Takip:</b> ATT penceresinde izin ver ya da reddet; sonra iOS Ayarlar &gt; Gizlilik ve Güvenlik &gt; Takip'ten değiştir.</li>
+<li><b>Game Center:</b> iOS Ayarlar &gt; Game Center'dan oturumu kapat ya da profilinin kimlere görüneceğini değiştir.</li>
 <li><b>Reklamsız satın alımı:</b> geçiş reklamlarını kaldırır.</li>
 <li><b>Silme:</b> hesabını ve verilerini oyunda ya da e-postayla sil (bölüm 11).</li>
 </ul>
@@ -160,10 +174,10 @@
 <p><b>Nasıl başvurursun:</b> <a href="mailto:weawestudios@gmail.com?subject=Gizlilik%20talebi">weawestudios@gmail.com</a> adresine "Gizlilik talebi" konusuyla yaz; ne istediğini belirt ve verilerini bulabilmemiz için Oyuncu Kimliğini (Ayarlar &gt; Hesap) ya da bağladığın Apple veya Google hesabının e-posta adresini ekle. Hesabını korumak için talebi o adresten onaylamanı isteyebiliriz. Talebini en kısa sürede ve en geç 30 gün içinde ücretsiz olarak sonuçlandırırız.</p>
 
 <h2 id="delete">11. Verilerini silmek</h2>
-<p>Oyunda: <b>Ayarlar &gt; Hesap &gt; Hesabımı ve verilerimi sil</b>. Bu, hesabını, bulut kaydını, bağlı girişini ve cihazında tutulan oyun istatistiklerini siler. Silme talebini e-postayla da gönderebilirsin. Adım adım anlatım: <a href="delete-account.html">Hesabını ve verilerini sil</a>. Uygulamayı telefondan silmek tek başına bulut kaydını silmez.</p>
+<p>Oyunda: <b>Ayarlar &gt; Hesap &gt; Hesabımı ve verilerimi sil</b>. Bu, hesabını, bulut kaydını, bağlı girişini, kaydındaki Game Center bilgisini (bölüm 3.9) ve cihazında tutulan oyun istatistiklerini siler. Game Center'a daha önce gönderilmiş başarımlar ve skorlar bizde değil Apple'dadır; bunları nasıl yöneteceğin Apple'ın gizlilik politikasında anlatılır. Silme talebini e-postayla da gönderebilirsin. Adım adım anlatım: <a href="delete-account.html">Hesabını ve verilerini sil</a>. Uygulamayı telefondan silmek tek başına bulut kaydını silmez.</p>
 
 <h2 id="children">12. Çocuklar</h2>
-<p>Nova Rush App Store'da <b>13+</b> yaş derecesine sahiptir. Çocuklara yönelik değildir, App Store'un Çocuklar kategorisinde yer almaz ve 13 yaşından küçük oyuncular için tasarlanmamıştır. 13 yaşından küçük çocuklardan (ya da ülkendeki dijital rıza yaşının altındakilerden, örneğin bazı AB ülkelerinde 16) bilerek kişisel veri toplamayız. Bir çocuğun bize kişisel veri verdiğini düşünüyorsan bize yaz, sileriz.</p>
+<p>Nova Rush App Store'da <b>13+</b> yaş derecesine sahiptir. Çocuklara yönelik değildir, App Store'un Çocuklar kategorisinde yer almaz ve 13 yaşından küçük oyuncular için tasarlanmamıştır. 13 yaşından küçük çocuklardan (ya da ülkendeki dijital rıza yaşının altındakilerden, örneğin bazı AB ülkelerinde 16) bilerek kişisel veri toplamayız. Bir çocuğun bize kişisel veri verdiğini düşünüyorsan bize yaz, sileriz. Çocuklar için Game Center özellikleri Apple'ın Ekran Süresi ve Aile Paylaşımı ayarlarıyla kontrol edilir.</p>
 
 <h2 id="security">13. Güvenlik</h2>
 <p>Veriler şifreli bağlantılarla (TLS) gönderilir ve Google tarafından şifreli olarak saklanır. Her bulut kayda erişim, güvenlik kurallarıyla sadece kendi hesabına açıktır. Hiçbir sistem kusursuz değildir ama verilerini korumak için çalışırız ve yasanın gerektirdiği durumlarda bir ihlali sana ve yetkililere bildiririz.</p>
@@ -172,7 +186,7 @@
 <p>Bu site çerez, analitik ya da takip betiği kullanmaz; üçüncü taraf yazı tipi ya da gömülü içerik yüklemez. GitHub Pages'te barındırılır; GitHub, <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Gizlilik Bildirimi</a>'nde anlatıldığı gibi güvenlik için ziyaretçilerin IP adreslerini kaydedebilir.</p>
 
 <h2 id="changes">15. Değişiklikler</h2>
-<p>Toplanan verileri değiştiren özellikler eklersek (örneğin oyun istatistiklerini Google Analytics'e göndermek ya da Game Center liderlik tabloları), bu politikayı o özellik çıkmadan önce güncelleriz ve en üstteki tarihi değiştiririz. Önemli değişiklikleri oyunda da bildiririz.</p>
+<p>Toplanan verileri değiştiren özellikler eklersek (örneğin oyun istatistiklerini Google Analytics'e göndermek), bu politikayı o özellik çıkmadan önce güncelleriz ve en üstteki tarihi değiştiririz. Önemli değişiklikleri oyunda da bildiririz.</p>
 
 <h2 id="contact">16. İletişim</h2>
 <p>Veri sorumlusu: Baturalp Özgül (Weawe Studios), Türkiye. E-posta: <a href="mailto:weawestudios@gmail.com">weawestudios@gmail.com</a></p>
