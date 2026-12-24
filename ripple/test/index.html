@@ -85,6 +85,23 @@ button.goldBtn .ico{width:1.02em;height:1.02em}
 #homeDaily span{margin-left:auto;font-size:13px;white-space:nowrap;color:var(--mint)}
 #homeDaily.fresh span{color:var(--gold)}
 #homeDaily .ico{color:#d9ccff;width:14px;height:14px}
+#events{display:grid;gap:inherit}
+#events:not(:has(button:not([hidden]))){display:none}
+#homeBoss{justify-content:flex-start;padding:0 15px 2px 12px;gap:10px;font-size:18px;text-align:left;background:linear-gradient(#8a2f56,#4d1638);box-shadow:inset 0 2px #ff9dbd,inset 0 -4px #2a0a20}
+#homeBoss[hidden]{display:none}
+#homeBoss canvas{width:44px;flex:none}
+#homeBoss div{min-width:0;display:grid}
+#homeBoss small{text-transform:none;letter-spacing:0;font-size:12px;line-height:1.15;color:#ffd0de}
+#homeBoss .ico{margin-left:auto;color:#ffd0de;width:14px;height:14px}
+/* Two events share one row, so the home screen keeps its height. */
+#events.both{grid-template-columns:1fr 1fr}
+#events.both .reefBtn{padding:0 9px 2px 6px;gap:6px;font-size:14px;line-height:1.1}
+#events.both canvas{width:38px}
+#events.both small{font-size:11px;color:var(--mint)}
+#events.both .fresh small{color:var(--gold)}
+#events.both #dailyBest,#events.both .ico{display:none}
+button#splashBest{border:0;cursor:pointer}
+button#splashBest:disabled{opacity:1;filter:none;cursor:default}
 .goalCard{display:flex;justify-content:flex-start;align-items:center;gap:11px;color:var(--cream);text-align:left;
  width:100%;background:#051d3aef;padding:8px 13px 9px 7px;
  box-shadow:inset 0 2px #4b9ab4,inset 0 -3px #031b33;clip-path:var(--cut)}
@@ -524,7 +541,7 @@ progress::-webkit-progress-value{background:var(--mint);box-shadow:inset 0 -2px 
 </main>
 <div id="splash" aria-label="Ripple">
  <div class="homeTop">
-  <div id="splashBest"><i data-icon="cup"></i><span>Rekor</span><b id="homeScore">0</b></div>
+  <button id="splashBest" disabled><i data-icon="cup"></i><span>Rekor</span><b id="homeScore">0</b></button>
   <button id="homeSettings" data-icon="gear"></button>
  </div>
  <div id="shore">
@@ -533,7 +550,10 @@ progress::-webkit-progress-value{background:var(--mint);box-shadow:inset 0 -2px 
   <div id="launch">
    <button class="goalCard" id="homeRoute"></button>
    <button class="goldBtn" id="playNow"><i data-icon="play"></i><b id="splashGo"></b></button>
-   <button id="homeDaily" class="reefBtn" hidden><canvas width="96" height="96"></canvas><div><b id="dailyName"></b><small id="dailyRule"></small></div><span id="dailyBest"></span><i data-icon="next"></i></button>
+   <div id="events">
+    <button id="homeDaily" class="reefBtn" hidden><canvas width="96" height="96"></canvas><div><b id="dailyName"></b><small id="dailyRule"></small></div><span id="dailyBest"></span><i data-icon="next"></i></button>
+    <button id="homeBoss" class="reefBtn" hidden><canvas width="96" height="96"></canvas><div><b id="bossName"></b><small id="bossRule"></small></div><i data-icon="next"></i></button>
+   </div>
    <button id="homeReef" class="reefBtn"><canvas width="96" height="96"></canvas><b>Resifim</b><span></span><i data-icon="next"></i></button>
   </div>
  </div>
@@ -572,6 +592,7 @@ progress::-webkit-progress-value{background:var(--mint);box-shadow:inset 0 -2px 
    <label>Efektler<input type="range" min="0" max="100" data-level="fxVolume"><output id="fxVolume"></output></label>
    <button id="listen">Sesleri dene</button>
    <label>Hareketi azalt<input type="checkbox" data-pref="low"></label>
+   <label id="remindRow" hidden><span></span><input type="checkbox" id="remindBox"></label>
   </div>
   <p id="storage" hidden>Tarayıcı kaydı kapalı. Rekorun bu oturumda kalacak.</p>
   <button id="learn" hidden>Öğreticiyi başlat</button>
@@ -579,6 +600,8 @@ progress::-webkit-progress-value{background:var(--mint);box-shadow:inset 0 -2px 
   <button id="pearlAd" class="video" hidden>▶ Reklam izle · +1 inci</button>
   <button id="revive" class="video" hidden>▶ Reklam izle · Kaldığın yerden devam et</button>
   <button id="shellAd" class="video" hidden></button>
+  <button id="share" class="video" hidden></button>
+  <button id="remind" class="video" hidden></button>
   <button id="go" class="goldBtn"></button>
  </div>
 </dialog>
@@ -983,6 +1006,36 @@ const words={
  swim1:['Denizanası','Jellyfish','Medusa','Água-viva','Méduse','Qualle','クラゲ','해파리','水母'],
  swim2:['Denizatı','Seahorse','Caballito de mar','Cavalo-marinho','Hippocampe','Seepferdchen','タツノオトシゴ','해마','海马'],
  swim3:['Balon balığı','Pufferfish','Pez globo','Baiacu','Poisson-globe','Kugelfisch','フグ','복어','河豚'],
+ rule_boss:["Her puanın ona hasar verir","Every point you score hurts it","Cada punto le hace daño","Cada ponto causa dano","Chaque point le blesse","Jeder Punkt fügt Schaden zu","得点がダメージになる","점수만큼 피해를 줘요","每得1分就造成1点伤害"],
+ boss:["Kraken","Kraken","Kraken","Kraken","Kraken","Kraken","クラーケン","크라켄","海怪克拉肯"],
+ bossLeft:["{n} can kaldı","{n} health left","Vida: {n}","Vida: {n}","{n} PV restants","Noch {n} Leben","残り体力 {n}","남은 체력 {n}","剩余生命 {n}"],
+ bossDone:["Yenildi","Defeated","Derrotado","Derrotado","Vaincu","Besiegt","撃破","처치 완료","已击败"],
+ bossWon:["Kraken yenildi!","Kraken defeated!","¡Kraken derrotado!","Kraken derrotado!","Kraken vaincu !","Kraken besiegt!","クラーケン撃破！","크라켄 처치!","击败克拉肯！"],
+ bossKeep:["Hasarın pazartesiye kadar kalır.","Your damage stays until Monday.","El daño dura hasta el lunes.","O dano fica até segunda-feira.","Tes dégâts restent jusqu’à lundi.","Dein Schaden bleibt bis Montag.","ダメージは月曜まで残ります。","피해는 월요일까지 유지돼요.","伤害会保留到星期一。"],
+ bossPaid:["Haftanın ödülü: {n}","Weekly prize: {n}","Premio semanal: {n}","Prêmio semanal: {n}","Prix de la semaine : {n}","Wochenpreis: {n}","今週の報酬：{n}","주간 보상: {n}","每周奖励：{n}"],
+ rage:["Kraken öfkelendi!","Kraken is furious!","¡El Kraken se enfurece!","O Kraken se enfureceu!","Le Kraken enrage !","Der Kraken tobt!","クラーケンが怒った！","크라켄이 분노했어요!","克拉肯发怒了！"],
+ warn_slam:["Kırmızı alandan çık!","Leave the red area!","¡Sal de la zona roja!","Saia da área vermelha!","Quitte la zone rouge !","Raus aus dem roten Bereich!","赤い場所から離れて！","빨간 구역을 벗어나세요!","离开红色区域！"],
+ weak:["Zayıf noktasına yüz!","Swim into its weak spot!","¡Nada hacia su punto débil!","Nade até o ponto fraco!","Nage vers son point faible !","Schwimm zu seiner Schwachstelle!","弱点に飛び込め！","약점으로 헤엄치세요!","游向它的弱点！"],
+ bang:["Bum!","Boom!","¡Bum!","Bum!","Boum !","Bumm!","ドカン！","쾅!","轰！"],
+ kind_sway:["Yeni diken: sağa sola yüzer","New urchin: it swims side to side","Nuevo erizo: nada de lado a lado","Novo ouriço: nada de um lado ao outro","Nouvel oursin : il va et vient","Neuer Seeigel: schwimmt hin und her","新しいウニ：左右に泳ぐ","새 성게: 좌우로 헤엄쳐요","新海胆：左右游动"],
+ kind_mine:["Mayın: dalgan değerse patlar, uzak dur","Mine: your ripple sets it off, keep away","Mina: tu onda la detona, aléjate","Mina: sua onda a detona, afaste-se","Mine : ton onde la déclenche, éloigne-toi","Mine: deine Welle zündet sie, Abstand halten","機雷：波が当たると爆発、離れて","기뢰: 물결이 닿으면 폭발, 피하세요","水雷：被波纹碰到会爆炸，快远离"],
+ kind_swell:["Yeni diken: şişip iner","New urchin: it swells and shrinks","Nuevo erizo: se infla y se encoge","Novo ouriço: incha e encolhe","Nouvel oursin : il gonfle et dégonfle","Neuer Seeigel: bläht sich auf","新しいウニ：ふくらんで縮む","새 성게: 부풀었다 줄어요","新海胆：忽大忽小"],
+ hit_blast:["Patlamaya yakalandın","Caught in the blast","Te alcanzó la explosión","A explosão pegou você","Pris dans l’explosion","Von der Explosion erwischt","爆発に巻き込まれた","폭발에 휘말렸어요","被爆炸波及"],
+ hit_boss:["Kraken seni yakaladı","The Kraken got you","El Kraken te atrapó","O Kraken pegou você","Le Kraken t’a eu","Der Kraken hat dich erwischt","クラーケンにやられた","크라켄에게 당했어요","被克拉肯击中"],
+ tip_blast:["Mayın yanınca kırmızı dairenin dışına çık.","When a mine lights up, leave its red circle.","Si la mina se enciende, sal del círculo rojo.","Se a mina acender, saia do círculo vermelho.","Quand une mine s’allume, sors du cercle rouge.","Leuchtet eine Mine, raus aus dem roten Kreis.","機雷が光ったら赤い円から出よう。","기뢰가 켜지면 빨간 원에서 나가세요.","水雷亮起时离开红圈。"],
+ share:["Arkadaşına meydan oku","Challenge a friend","Reta a un amigo","Desafie um amigo","Défie un ami","Freund herausfordern","友だちに挑戦","친구에게 도전장","挑战好友"],
+ beat:["Geçebilir misin?","Can you beat it?","¿Puedes superarlo?","Você consegue superar?","Tu peux faire mieux ?","Schaffst du mehr?","超えられる？","이길 수 있어요?","你能超过吗？"],
+ shareText:["Ripple’da {n} puan yaptım. Geçebilir misin?","I scored {n} in Ripple. Can you beat it?","Hice {n} puntos en Ripple. ¿Puedes superarlo?","Fiz {n} pontos no Ripple. Consegue superar?","J’ai fait {n} points dans Ripple. Tu peux faire mieux ?","Ich habe {n} Punkte in Ripple. Schaffst du mehr?","Rippleで{n}点！超えられる？","Ripple에서 {n}점! 이길 수 있어요?","我在 Ripple 得了{n}分，你能超过吗？"],
+ shareDay:["Bugünkü Günün Gelgiti’nde {n} puan yaptım. Aynı turda geçebilir misin?","I scored {n} in today’s Daily Tide. Can you beat it on the same tide?","Hice {n} en la Marea del día de hoy. ¿Me superas en la misma marea?","Fiz {n} na Maré do dia de hoje. Consegue superar na mesma maré?","{n} points à la Marée du jour. Tu fais mieux sur la même marée ?","{n} Punkte in der heutigen Tagesflut. Schaffst du mehr in derselben Flut?","今日の潮で{n}点！同じ潮で超えられる？","오늘의 조류에서 {n}점! 같은 조류에서 이길 수 있어요?","今天的每日潮汐我得了{n}分，同一潮汐你能超过吗？"],
+ shareBoss:["Ripple’da Kraken’e {n} hasar verdim. Sen yenebilir misin?","I dealt {n} damage to the Kraken in Ripple. Can you beat it?","Le hice {n} de daño al Kraken en Ripple. ¿Puedes vencerlo?","Causei {n} de dano ao Kraken no Ripple. Consegue vencê-lo?","{n} dégâts au Kraken dans Ripple. Tu peux le vaincre ?","{n} Schaden am Kraken in Ripple. Kannst du ihn besiegen?","Rippleでクラーケンに{n}ダメージ！倒せる？","Ripple에서 크라켄에게 {n} 피해! 이길 수 있어요?","我在 Ripple 对克拉肯造成{n}点伤害，你能击败它吗？"],
+ copied:["Kopyalandı","Copied","Copiado","Copiado","Copié","Kopiert","コピーしました","복사했어요","已复制"],
+ steps:["Seri {n}","Streak {n}","Racha {n}","Sequência {n}","Série {n}","Serie {n}","連続 {n}","연속 {n}","连续 {n}"],
+ stepPearl:["{n}. gün: +1 inci","Day {n}: +1 pearl","Día {n}: +1 perla","Dia {n}: +1 pérola","Jour {n} : +1 perle","Tag {n}: +1 Perle","{n}日目：真珠 +1","{n}일째: 진주 +1","第{n}天：珍珠 +1"],
+ remindAsk:["Yarın bana hatırlat","Remind me tomorrow","Recuérdamelo mañana","Lembre-me amanhã","Rappelle-le-moi demain","Morgen erinnern","明日お知らせ","내일 알려 주세요","明天提醒我"],
+ reminder:["Günlük hatırlatma","Daily reminder","Recordatorio diario","Lembrete diário","Rappel quotidien","Tägliche Erinnerung","毎日のお知らせ","매일 알림","每日提醒"],
+ remindOn:["Hatırlatma açık","Reminder is on","Recordatorio activado","Lembrete ativado","Rappel activé","Erinnerung ist an","お知らせオン","알림 켜짐","提醒已开启"],
+ noteBoss:["Kraken geri döndü. Yeni haftanın ödülü seni bekliyor.","The Kraken is back, with a new weekly prize.","El Kraken ha vuelto con un nuevo premio semanal.","O Kraken voltou com um novo prêmio semanal.","Le Kraken est de retour, avec un nouveau prix.","Der Kraken ist zurück, mit neuem Wochenpreis.","クラーケンが戻ってきた。今週の報酬が待っている。","크라켄이 돌아왔어요. 새 주간 보상이 기다려요.","克拉肯回来了，新的每周奖励等着你。"],
+ ranks:["Dünya sıralaması","World ranking","Clasificación mundial","Ranking mundial","Classement mondial","Weltrangliste","世界ランキング","세계 순위","世界排行榜"]
 };
 root.TideText=(key,n)=>{const s=words[key];return (s?.[i]||s?.[1]||key).replace('{n}',()=>String(n))};
 })(globalThis);
@@ -1014,6 +1067,7 @@ help:path('M3 3H5V1H12V3H14V8H12V9H10V11H6V8H8V7H10V4H6V6H3ZM6 13H10V16H6Z'),
 shell:path('M6 1H10V2H12V3H13V5H14V9H13V11H12V12H10V13H6V12H4V11H3V9H2V5H3V3H4V2H6Z','#ffb38a')+path('M7 2H8V12H7ZM4 5H5V10H4ZM10 3H11V11H10ZM12 6H13V9H12Z','#e0745a')+path('M5 2H6V4H5ZM9 2H10V3H9Z','#ffe2c6')+path('M6 13H10V15H6Z','#c9634a'),
 shop:path('M1 3H15V5H16V14H0V5H1Z','#a75731')+path('M0 7H16V9H0ZM2 3H4V14H2ZM12 3H14V14H12ZM6 6H10V11H6Z',gold)+path('M7 7H9V9H7Z',ink)
 };
+glyph.share=path('M7 0H9V1H10V2H11V3H12V4H10V3H9V10H7V3H6V4H4V3H5V2H6V1H7ZM2 6H5V8H4V14H12V8H11V6H14V16H2Z');
 glyph.gear=path('M6 0H10V2H12V1H14V3H15V5H13V6H16V10H14V12H15V14H13V15H11V13H10V16H6V14H4V15H2V13H1V11H3V10H0V6H2V4H1V2H3V1H5V3H6ZM6 5V6H5V10H6V11H10V10H11V6H10V5Z');
 glyph.home=path('M7 1H9V2H10V3H11V4H12V5H13V6H14V7H16V9H14V15H9V10H7V15H2V9H0V7H2V6H3V5H4V4H5V3H6V2H7Z');
 glyph.light=path('M7 0H9V2H10V4H12V6H14V7H16V9H14V10H12V12H10V14H9V16H7V14H6V12H4V10H2V9H0V7H2V6H4V4H6V2H7Z',gold)+path('M7 4H9V7H12V9H9V12H7V9H4V7H7Z',cream);
@@ -1072,6 +1126,38 @@ function sprite(id){
 root.GiftArt={ids:Object.keys(sprites),draw(g,id,x,y,size,left=false){
  g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(left)g.scale(-1,1);
  g.drawImage(sprite(id),-size/2,-size/2,size,size);g.restore();
+}};
+})(globalThis);
+</script>
+<script>// Generated by foe-art.cjs from Ripple-1.1-Gorseller/pixellab.
+(function(root){
+'use strict';
+const data={"mine":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADu0lEQVR4nO1XW0gUYRT+Zp2NtNas6AZBFytLI7sKXTDsikkZJkZBUhkUFIElGvTYdUu3qB7qYSuyCIIeKuxuUdEaLaRbapZlWCuU1nbZvLQ7MnFOzjTrzupsPfhQHwz/zPnPzPn+c85/zj+CCQJ6EqYetY7/BNDzIRD1hOZeomyOEOFvl+D3SQFZarH0lZX7dkkKereltU34KwJRkb3lskc12LphM17XvcIH72uZSJA8QhSRlLCQ9aR2X+CHInrh86ePqHE75XCICJ23Ia1+dcYmzJ0zD+fOFuP+kyssT4qfh4GDB2HajKRfBs1m3CwpYcNExllZipmJqYiflICHd+/hWX1ZkPcMEVBIzEpczPcO1w2sWLwep4qPQoHtsB1a7C/KR8rMdFy4ZEdayir2BBEgdEdC1BPSSw7XDc6DzsYPHDz++2WzGZLfz7lAxrPSc9gbNW4nzw+xxKohDIsAwe+TkLpopWpcWbViVAE9ezxfsHFdHtxv3qLR04gBUSPIsErC01Ivh8oJUU9ImZ6RthYnThVC/gHk5++CvbhQnadkJIwdOgXpWZkosp7k59r35erOSJ66lMcXtdW8m0JB1BPSR6KjY/h+774jOH3+MBvN27qHV6yNvdXmxM4CG8aNj8eO8Qdw5/otdV7ZKeSFr74G2ev9LnSbhFGRveUpcckoLbsM6+4TsNoKkLMmDzH9++HNgwJVb8KiYxwK2gnlL+4zCS2ICBGgrUz46muAHgGxs4DcRask4wT68PaC9dgwPwqHtq1S9XJtWzA25RCWLF+Op0WOIOMExfgflWJJ8qHwyE5eJZGxn0mAJc3OV/Tkp7AfzELt3VzWnRQ7C3us29iwNgRGYAo14bjnUIkohgIwpIo98vzmloC8CBcmPWEo1wkNM/j6E+j1jZAEwoW2Liig7WcEJj2hUkQIrvIKJGUcR052VZBeru08qptm8y5Inr6sS0OhaoEYpOiTBOoFbvc7ru+3H1xE87cWpGcSiU0Buh8jMtHcWqcWJgWPq24FuTxUORa7Yu1r9XOHow/+KiqpAfPO8ss80ur9HWEoc13DsgXZaGpq4k7a0Q/C64ZKQaKaPjE+kZ8fVlyFFmrJ7XB9ZbWLiw15bcTIUah9/hJe7xcOj97BplsCBAoFrUCL2NFj1DMAjdqE87TU80heI7S1NeNx9Z0uW7Jg4L9AjhGi0XfAMBhBn0gLj3WNFYbOA4KRHxPyBLXn4QPjutVV4m3kNGSYgDYvKJ50UAmFcA+lwv9fM/QwTP88gZ/dm758mcLI1AAAAABJRU5ErkJggg==","swell":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADNElEQVR4nO1WX0hTURj/7ho2wTBTkFiuaEwNa7pIUqJSwl4imBJK9VQh+CJhLz0ERb35JDGCQuytBRIZ9BJJWFFYOXCtJDeR/LO9zX842hLjxnf0u557PPdus0Ev/uBy7/n3/X7f953z3QOwjRygrsmpNnccVbey1pILAXudhTA2NAf/RUB5xX71bGMN2Gx5W1qvmA3WnqhURz6OKzJSvl3VWAyTw8vsO/R1QsmZgMa2KkYUCyYgEp5WUBC2e7tLpfN7fQH4Ei0DmWgjWM0GkbjhYgUk5yehzuFUH95ZIy7zHNDNmx2d2hDRXQq9vll1MFii9aGNTwM/pdFR0inEcNtrCqCns0Qjv3A1wL6fPT4mF+ELAArAdYi58RXD1FjSCSgsydeRn/N+gBtX2jeRilFpqolDcj7Fomi2LyxGXmP+2ftypY5gfmYVbt18oImS4XBLG3vn77Fp9rLeA7FgQgsh721/n95TcRxRb5+E7+vfaANtZRWBSHg6o11MUSHyLl9cG2vv3NgfZlGwiB04kSbXnnaxPn+oCIZjTvbwQGIib702Ba0tx6HjblRbQ6BIUlpNBUTWvfde97D2i/uj7P16KMhCK4rg0f/8MyvLBHKAQKlwV7vUjOoACUERL3etQp/bgdsQ6u0gPS1IEIME+Nk8gJF3E2lTa4UMcX7ZCt71bwzvJfeCbpyvjv7QZnIjKGIH5QjzJoZQBhTCC+Jzj5Gj/FM5NxXgrnapxZV54Dpkh4kfsYwEmAGjQMeZ8i+KUMyOCUVh6Mk4ay/Fk9rmRLwf+Mbep5qPbIlcJ8DoH4BIRP9Awb4dzBAv4OTBBoguhaDn9htdP+WfL0BGtcVqJGBtwZoIT5MDRgdndJXx1aMxWGz+xVIlEvPkFAF0SCbCAmmAxQVJ8J+A6UASfHCvvH0aZsbxQiLuel5s170zhvYVowFUjIYReN/jDfLeySDm3uwkWM28X1z4rRnh84kGdxft3CRMFEFkNptLTaVWpPMsZgLIiCx3eBEV59KD4NfgfQDbsourAlmCTgfVCvFXS6HP9I9qzVYAnY5YMMy1eRhfPnIiANJcNDL1/J9RbnLN2gZkgb8ieZ/nBW4IhwAAAABJRU5ErkJggg==","sway":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACwElEQVR4nO1WMWgUQRT9m9u7DXILniBpBK3sFEERQcTiQBJEuxWEQGy0ExvREBsbg4KlXZqcBg5iFwjaWEgQwmEKLbQKWkTBSLS4U5PLHSNvbv86929u9zaeXpMHy+7Ozv7//pv//wzRLnbxF/D9vKJBOn+0WVP/hYTv55U37Ck5tvf+yw4CeO87KW/YU4cX1tpIwMm1xg9lOsR3G6k4DPUyKZfN0tqTx3T2w0YUYebOov6Ge/PUFT1+cH6V6i+epgrO7WVStVpz/OfTqlI6rR3WV15RRszB+Pq7Vcosz+r5fVXANyTlCE9OHO+Yh2/N0SnaE0z3vAxON0cAIsG6Zs5cpVwxiJyMP3vQZuRoQ9GtC5P6Gd/mxm7r5+bSDG1tbjmpCFz+/iV6LxdG9Pqy4Y9fFR3a72iHwFu3u20mkbQkrhyYf/i6YxJHfLFARA3V5hhkbERMJRBYfXtbJzNgEnI7ku3eecVRy0SzOZJjIPTp/RvaOHJMv8MWVJiofYvmlAsjikm40qBe96UZxWzTQhMKnScpayUAhIkTkUAuAGZ+SJTy+/TdjNQEVw/USCTgG42mGf4IZSCdjQScg3Rc6aEi9P1PgPY+4BvOL9080fppdKrrzgd1oFRS3cMpX1YF/NCALcLx8g2aG/scZ193QiYMcAUcuD5J68WAkNy2cnTYOTs2k8Xs62bzgXHZjEywc25eTAxqSRKOlD1uM+HahmGeJ4mZYAJMAsH9unuuLQccJsC1LzMVDQSt2DSKfaBSWokli6RDbrBd/GdTwo0a0PJslERSJvQFkNDEioFux5WurlsB/GwlHEV2i0G0vAiqIwmrMf0akmkSluYk61ra4Xezw6Y+DzCJXDar5DaMaJJ2PKky1ElNgAH5pdTUI2wqD9EOgLVMe/TqC7zw0IlLnpJ3CjftDwOJnAz8k3P/IPEbWXGM3/e3+YkAAAAASUVORK5CYII=","kraken":"data:image/png;base64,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","tentacle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAACACAYAAABNyOryAAAE/ElEQVR4nO1cTWgTURCefS5b0OrBaqmVKhS0QSEHi70UrHpQKXhU0JMHvQie9FAUURHBg54EL/UgFhS8ClovpYqiVAQVLDWW0FoaSyWX2IpGRJk1L2zXTZq8N+9P8sGydLfZzLczO/O92fcC0IBZeCov3tmy5Xelc9n8R5Lv9lQaP3j+fsXzJy4fDveyRDyVxk+8er/keLG4COnenn+IZCVIeKqMf/d8DIJgFVwfvlQ+d2rvmfBYaud2MhIeKDIecWPk2hLD8DySQFB5goEixI1H4N94HMFJyoLpMj6JBAWUeaBaKk0iMXj+ftW0q5UAN2a5VDoRy1IiICWAd5bndzQcN/53EorFRenv9IEYJRLlUKiWWYJglX0EELWmwyKBB5Q/xEng9SAg8IARAhypWEV2ikD87jf9GneDAIbP6QMXlhybGhuC5uY1bnmAh8/U2BB0dXdD664++wlExRzH6g0d4T778IHdBHjoxOX0l7n14f7Rw8oV2ziBaNzHM09q53Z49XIB7r0Zt0tO14N0bGxgnRqtdPcpRmRKpES1lEmR+7V4IG58/O7z3N8smP+1eKCa8Zj7W1rboO/4UamuhG8idDD353Lz4SYLZlKwff08Yx+BWrJOS8fucH/l8QPpzpyWZyAp8wzcvknSH2U6Y58q8xivxKLKU2sIJcV/4WcXZDKTsLBQsM8DncuET3QURpE+lYZQpeyDx2c/rSR7gI08AzLK03gapRBvSjxQS/yrSKFKQqhS/KN4o06hWp+BD69fh/v5p0/cfAYKpRpADQaaQZlCSQgk9XoqpU+sAVZ6IKixy0xdA6xpq1hDgKJdbrUHsJg5S2BqbAi6+/bAnbMXhV6nGiWAb+V5Je7sP0h6baZaA3HwMYCzlRjhbCUOInXi7ZtR9wikSiMx3Nat7XczhNLRKjzieCUeFJyZ8l9KCV9HClU5LmY6dRBW482dW8PNWSmRn5+DFakususyMADKaszAwJiYsjfqg2ZQywmmKwNZPSauhwTOjeDzI5wMoXK6HbbIAykDY2FjaRQrMW7n9h8k0UNaCaDhvBLvO3QkPCZLQhuB/MxoubXOK/GTW3fdrMS/Jj6QyQkfNBex9oXCX0/Mz5FcU7sHKN9QavUAVuGNm76RywkGmqtwFLME0kJrCEW7E7ile3ukx8e+rqGkqncEDBwHA8fhm/hSys6Er1uJcj30X4XQHYmXHkxnBnL+GZgqTXidzmbcDKHCT7qGlnExF525m5MQeFoJJM2Zy0mqUyNaKI7ZTyuFNZGvuxuBWii+ijXdK97V8E2kUMo2DAPHwcBxMHAcvg1q9MeKbW4RwLYKrp/hmM6OC5NgujMJduiixsvOJWI6U6jTE54Q370d4DSBYulHAPBVq9NpNJOZhBfPnoUbjg1Q0OHaMhE9ZESNRpErqdH29la31egPwTSqvQ4kqdEgALcKWUON2irmmgQ6dsIEKH4bKA6RB9kqD+RnRt0lkBcwXpoAVRg1SXSrrfBATnVjCxftRH+xj9IL+UjoiCwQkvbA+rYvwvFLASZrPIcIiXzkM6KTwmsmEA+jqPFJBlUD/l/8f+/Z8uMwScbFz8fxVmJKft2MccBx9dhJsGV1HwPHwer9AN4pvGO2rK1kIh+iIjFAsDBUOIRkSVCtavVkL8C7CPU82JRLcj0gwnJEot6iXE/sATEq9XUojW6ggQagjD+rP2Ch3WcwaQAAAABJRU5ErkJggg=="};
+// Blue and mint mean safe in this game, so the drifting urchin is painted orange-red.
+// The Kraken changes colour every week.
+const paints={sway:(r,g,b)=>[Math.min(255,b*1.05),g*.42,r*.6+30],
+ kraken1:(r,g,b)=>[Math.min(255,b*1.1),g*.8,r*.55],kraken2:(r,g,b)=>[g*.7,Math.min(255,r*.95),b]};
+const cache={},images={};
+for(const [id,src] of Object.entries(data)){const i=images[id]=new Image();i.src=src}
+function sprite(id,paint){
+ const key=id+(paint||'');
+ if(cache[key])return cache[key];
+ const i=images[id];
+ if(!i.complete||!i.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+ const g=c.getContext('2d');g.drawImage(i,0,0);
+ const f=paints[paint];
+ if(f){
+  const p=g.getImageData(0,0,c.width,c.height),d=p.data;
+  for(let k=0;k<d.length;k+=4)if(d[k+3])[d[k],d[k+1],d[k+2]]=f(d[k],d[k+1],d[k+2]);
+  g.putImageData(p,0,0);
+ }
+ return cache[key]=c;
+}
+root.FoeArt={draw(g,id,x,y,w,h=w,week=0){
+ const tint=week%3,c=sprite(id,id==='sway'?'sway':tint&&(id==='kraken'||id==='tentacle')?'kraken'+tint:'');
+ if(!c)return false;
+ g.save();g.imageSmoothingEnabled=false;g.drawImage(c,x-w/2,y-h/2,w,h);g.restore();return true;
 }};
 })(globalThis);
 </script>
@@ -1907,22 +1993,84 @@ function read(raw,now=new Date(),best=0){
  const day=dayOf(now),last=count(raw?.last),same=raw?.day===day;
  return {day,best:same?count(raw.best):0,target:same&&count(raw.target)||goal(day,best),
    // Turning the clock back never pays twice.
-   paid:last>=day,last,wins:count(raw?.wins),pairs:pairs.filter(p=>raw?.pairs?.includes?.(p))};
+   paid:last>=day,last,wins:count(raw?.wins),step:count(raw?.step),pairs:pairs.filter(p=>raw?.pairs?.includes?.(p))};
 }
 // Completed days add up; a missed day costs nothing.
 const prize=wins=>30+5*Math.min(10,wins);
 // Another tab may have finished the day or found pairs already.
 function merge(mine,other){
  if(!other)return mine;
- mine.wins=Math.max(mine.wins,count(other.wins));mine.last=Math.max(mine.last,count(other.last));
+ mine.wins=Math.max(mine.wins,count(other.wins));if(count(other.last)>mine.last)mine.step=count(other.step);mine.last=Math.max(mine.last,count(other.last));
  mine.pairs=pairs.filter(p=>mine.pairs.includes(p)||other.pairs?.includes?.(p));
  if(mine.last>=mine.day)mine.paid=true;
  if(other.day===mine.day)mine.best=Math.max(mine.best,count(other.best));
  return mine;
 }
+// Consecutive days climb one step. A break only costs one step, never the whole ladder.
+const pearlEvery=5;
+const climb=(step,last,day)=>(last&&day-last>1?Math.max(0,step-1):step)+1;
 // Two gifts held in one run make a pair. Returns the ones never held before.
 const fresh=(owned,taken)=>pairs.filter(p=>!owned.includes(p)&&p.split('+').every(id=>taken.includes(id)));
-root.Gifts={minBest:0,dailyBest:0,stormBest:0,prize,pairs,pairPrize,fresh,goal,merge,maxGifts,base,gifts,days,dayOf,rule,seed,read};
+root.Gifts={minBest:0,dailyBest:0,stormBest:0,prize,climb,pearlEvery,pairs,pairPrize,fresh,goal,merge,maxGifts,base,gifts,days,dayOf,rule,seed,read};
+})(globalThis);
+</script>
+<script>// The Kraken: one shared health bar per week. Every point scored in a boss run is damage.
+// Damage stays until Monday, so each attempt helps. Attacks are always drawn before they land.
+(function(root){
+'use strict';
+const minBest=100,health=250,prize=150,lead=25,warning=1.35,strike=.24;
+// Dodging an attack opens a weak spot for a moment. Swimming into it is worth several stars.
+const weakTime=2.6,weakPrize=6;
+const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+// 1970-01-05 was a Monday. Uses the calendar date, so the week turns at local midnight.
+const weekOf=d=>Math.floor((Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)-4)/7);
+// The order of the attacks and the colour change every week.
+const orders=[['slam','bombs','sweep'],['sweep','slam','bombs','slam'],['bombs','sweep','slam','sweep']];
+function read(raw,now=new Date()){
+ const week=weekOf(now),last=count(raw?.last),done=last>=week;
+ return {week,last,wins:count(raw?.wins),done,
+   hp:!done&&raw?.week===week&&count(raw.hp)?Math.min(health,raw.hp):done?0:health};
+}
+// Another tab may have hurt or beaten it already.
+function merge(mine,other){
+ if(!other)return mine;
+ mine.wins=Math.max(mine.wins,count(other.wins));mine.last=Math.max(mine.last,count(other.last));
+ if(mine.last>=mine.week){mine.done=true;mine.hp=0}
+ else if(other.week===mine.week&&count(other.hp))mine.hp=Math.min(mine.hp,other.hp);
+ return mine;
+}
+// A beaten Kraken can be fought again from full health, without a second prize.
+const enter=b=>({hp:b.done?health:b.hp,max:health,week:b.week,lead});
+const stage=b=>b.hp>b.max*.66?0:b.hp>b.max*.33?1:2;
+const inside=(z,p)=>z.r?Math.hypot(p.x-z.x,p.y-z.y)<z.r:p.x>z.x&&p.x<z.x+z.w&&p.y>z.y&&p.y<z.y+z.h;
+// The first zone aims at Pip; the others never leave the player without open water.
+function zones(kind,s,level,r){
+ const {w,h,hero}=s,cap=(v,a,b)=>Math.max(a,Math.min(b,v)),list=[];
+ if(kind==='slam'){
+   const wide=w*.2,n=level?2:1;
+   list.push({x:cap(hero.x-wide/2,0,w-wide),y:28,w:wide,h:h-28});
+   for(let k=0;k<12&&list.length<n;k++){
+     const x=r()*(w-wide);
+     if(list.every(z=>Math.abs(z.x-x)>wide*1.7))list.push({x,y:28,w:wide,h:h-28});
+   }
+ }else if(kind==='sweep'){
+   const tall=h*.17,n=level===2?2:1;
+   list.push({x:0,y:cap(hero.y-tall/2,34,h-tall),w,h:tall});
+   for(let k=0;k<12&&list.length<n;k++){
+     const y=34+r()*(h-tall-34);
+     if(list.every(z=>Math.abs(z.y-y)>tall*1.8))list.push({x:0,y,w,h:tall});
+   }
+ }else{
+   const n=3+level;
+   list.push({x:hero.x,y:hero.y,r:66});
+   for(let k=0;k<40&&list.length<n;k++){
+     const p={x:50+r()*(w-100),y:h*(.25+.62*r()),r:66};
+     if(list.every(z=>Math.hypot(z.x-p.x,z.y-p.y)>126))list.push(p);
+   }
+ }
+ return list;
+}
+root.Boss={weakTime,weakPrize,minBest:0,health,prize,lead,warning,strike,orders,weekOf,read,merge,enter,stage,inside,zones};
 })(globalThis);
 </script>
 <script>// Akıntı. Movement, chain reactions and scoring use the same fixed clock.
@@ -1932,6 +2080,9 @@ const T=globalThis.RippleText||(s=>s);
 const {rng,cap,dist,DT}=Ripple;
 const {base,gifts,maxGifts}=globalThis.Gifts||{base:{wave:1,fever:3.2,goal:10,recovery:4,link:4,graze:1,spikes:0,lead:0,fragile:false},gifts:{},maxGifts:0};
 const stormTime=5,stormPrize=25;
+// Urchin kinds join one at a time. sway drifts sideways, mine is lit by a ripple, swell grows and shrinks.
+const kinds=[['sway',30],['mine',60],['swell',90]];
+const fuseTime=.95,blastRadius=92,blastPrize=2;
 const line=28,goal=10,routeLimit=1150,routeSpeed=1500,swipeRadius=39;
 const grace=.4,recovery=4;
 const waveRadius=hot=>hot?149:83;
@@ -2058,8 +2209,25 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    grazes:0,perfect:0,stars:0,arrival:0,ribbon:null,currents:0,lights:0,ribbons:0,
    strokeStars:0,linkBonus:0,drift:null,shells:0,
    dash:null,queued:null,route:[],loss:null,tempo:1,tide:null,riding:false,quietUntil:0,
+   won:false,outro:0,blasts:0,boss:mission?.boss?{...mission.boss,next:3.2,attack:null,weak:null,turn:0,hit:0}:null,
    mods:{...base,...mission?.rule},taken:[],choice:null,dare:null,storm:0,storms:0,bonus:0};
  const giftRandom=rng(seed^0x61f7),deep=!!mission?.deep;
+ const foeRandom=rng(seed^0x3d0a7);
+ if(s.boss)s.mods.lead+=s.boss.lead;
+ // Where an urchin will be sideways, and how far its spines reach, dt seconds from now.
+ const drift=(b,dt)=>b.kind==='sway'?b.ox+b.amp*Math.sin(b.turn+1.7*(s.clock+dt)):b.x;
+ const reach=(b,dt=0)=>b.kind==='swell'?27+14*(.5-.5*Math.cos(b.turn+2.3*(s.clock+dt))):27;
+ const foe=(b,dt)=>({x:drift(b,dt),y:b.y,r:reach(b,dt)});
+ function vary(b){
+   if(!mission||mission.practice)return;
+   const pool=kinds.filter(k=>s.score+(s.boss?60:0)>=k[1]);
+   if(!pool.length||foeRandom()>.6)return;
+   b.kind=pool[Math.floor(foeRandom()*pool.length)][0];b.turn=foeRandom()*6.28;
+   if(b.kind==='sway'){
+     b.ox=b.x;b.amp=Math.min(38,b.x-20,s.w-20-b.x);b.x=drift(b,0);
+     if(b.amp<14)delete b.kind;
+   }
+ }
  let pendingGift=false,nextDare=40,offered=0,meant=false;
  const flowRandom=rng(seed^0x721ea);
  const lightRandom=rng(seed^0xe7a91);
@@ -2094,10 +2262,11 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    if(width===s.w&&height===s.h)return;
    mission?.resize?.(s,width,height);
    // While riding, route and tide may refer to the same point.
-   for(const b of new Set([s.hero,s.dash,s.queued,s.loss,...s.items,...s.waves,...s.route,s.tide,...(s.tide?.points||[]),...(s.ribbon?.points||[]),...(s.choice?.points||[]),s.dare,...(s.drift?.points||[])])){
+   for(const b of new Set([s.hero,s.dash,s.queued,s.loss,...s.items,...s.waves,...s.route,s.tide,s.boss?.weak,...(s.tide?.points||[]),...(s.ribbon?.points||[]),...(s.choice?.points||[]),s.dare,...(s.drift?.points||[])])){
      if(!b)continue;
-     b.x*=width/s.w;b.y*=height/s.h;
+     b.x*=width/s.w;b.y*=height/s.h;if(b.ox){b.ox*=width/s.w;b.amp*=width/s.w}
    }
+   for(const z of s.boss?.attack?.zones||[]){z.x*=width/s.w;z.y*=height/s.h;if(z.w){z.w*=width/s.w;z.h*=height/s.h}}
    lastX*=width/s.w;s.w=width;s.h=height;
    if(s.route.length)routeLeg();
  }
@@ -2135,14 +2304,14 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    if(t>2.6&&(rows%4===0||s.score>=22&&slot%2===1)){
      for(let i=0;i<22;i++){
        const q=point();
-       if(free(q,y,96)){add(q,y,true);break}
+       if(free(q,y,96)){vary(add(q,y,true));break}
      }
    }
    // Extra urchins keep the same clearance, so there is always a way through.
    const more=(s.storm&&rows%2?1:0)+(s.mods.spikes&&rows%4===1?1:0);
    for(let n=0;n<more;n++)for(let i=0;i<14;i++){
      const q=48+spread*giftRandom();
-     if(free(q,y,96)){add(q,y,true);break}
+     if(free(q,y,96)){vary(add(q,y,true));break}
    }
    rows++;
    next=rowDelay(s)*(lane===7?1.3:lane===3?.9:1);
@@ -2214,11 +2383,13 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    if(target)for(let i=0;i<3;i++)end.y=Math.max(line,target.y-v*duration(end));
    const relative={x:end.x,y:end.y+v*duration(end)};
    const risk=s.items.find(b=>{
-     if(!b.spike||segment(b,s.hero,relative)>=27)return false;
+     if(!b.spike)return false;
+     const f0=foe(b,duration(end));
+     if(segment(f0,s.hero,relative)>=f0.r)return false;
      const protectedTime=Math.max(s.shield,s.fever);
      if(!protectedTime)return true;
      const f=protectedTime/duration(end);
-     return f<=1&&segment(b,{x:s.hero.x+(relative.x-s.hero.x)*f,y:s.hero.y+(relative.y-s.hero.y)*f},relative)<27;
+     return f<=1&&segment(f0,{x:s.hero.x+(relative.x-s.hero.x)*f,y:s.hero.y+(relative.y-s.hero.y)*f},relative)<f0.r;
    });
    return {...end,risk,follow:target?.id,bubble:!!bubble};
  }
@@ -2289,7 +2460,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    for(let i=0;i<3;i++)q.y=star.y-(elapsed+dist(prev,q)/routeSpeed)*v;
    const end=elapsed+dist(prev,q)/routeSpeed;
    if(q.y<=line||end*routeSpeed>routeLimit||dist(last,q)>92)return route;
-   if(s.items.some(b=>b.spike&&segment(b,{x:prev.x,y:prev.y+v*elapsed},star)<30))return route;
+   if(s.items.some(b=>{if(!b.spike)return false;const f=foe(b,end);return segment(f,{x:prev.x,y:prev.y+v*elapsed},star)<f.r+3}))return route;
    route[route.length-1]=q;return route;
  }
  function forecast(route){
@@ -2302,7 +2473,8 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
      const unguarded=protectedPart?{x:a.x+(end.x-a.x)*protectedPart,y:a.y+(end.y-a.y)*protectedPart}:a;
      for(const b of s.items){
        if(b.spike){
-         if(protectedPart<1&&segment(b,unguarded,end)<27)risks.add(p);
+         const f=foe(b,at+dt/2);
+         if(protectedPart<1&&segment(f,unguarded,end)<f.r)risks.add(p);
        }else if(b.y<=s.h&&b.y-v*at>line&&segment(b,a,end)<swipeRadius)stars.add(b);
      }
      start=p;at+=dt;
@@ -2339,7 +2511,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    return corners;
  }
  function hurt(b,why){
-   if(s.shield>0||s.fever>0)return;
+   if(s.shield>0||s.fever>0||s.won)return;
    const fatal=s.danger>0||s.mods.fragile;
    s.streak=0;s.charge=0;
    if(!fatal){s.shield=grace;s.danger=s.mods.recovery}
@@ -2352,12 +2524,74 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
  function award(name,b,amount){
    const previous=s.score;
    s.score+=amount;if(name!=='catch')s.bonus+=amount;
+   if(s.boss)wound(amount);
    if(!mission?.practice){
      const level=depths.filter(n=>n<=s.score).length;
      if(level!==s.tempo){s.tempo=level;s.arrival=s.clock}
    }
    send(name,b);
-   if(previous<=best&&s.score>best&&best>0)send('record',b);
+   if(!s.boss&&previous<=best&&s.score>best&&best>0)send('record',b);
+ }
+ // In a boss run points are damage, so every way of scoring helps.
+ function wound(n){
+   const k=s.boss,before=globalThis.Boss.stage(k);
+   if(s.won)return;
+   k.hp=Math.max(0,k.hp-n);k.hit=.22;
+   if(!k.hp){
+     s.won=true;s.outro=1.7;s.danger=0;k.attack=k.weak=null;
+     s.items=s.items.filter(b=>!b.spike);
+     send('bosswin',{x:s.w/2,y:s.h*.2});
+   }else if(globalThis.Boss.stage(k)>before)send('rage',{x:s.w/2,y:s.h*.2});
+ }
+ function fight(old,corners){
+   const k=s.boss,{zones,inside,orders,stage,warning,strike,weakTime,weakPrize}=globalThis.Boss;
+   k.hit=Math.max(0,k.hit-DT);
+   if(s.won)return;
+   if(k.weak){
+     if((k.weak.left-=DT)<=0||s.danger)k.weak=null;
+     else if(swept(k.weak,old,corners,s.hero,44)){const p=k.weak;k.weak=null;burst(p);award('crit',p,weakPrize);if(s.won)return}
+   }
+   const a=k.attack;
+   if(a){
+     const early=a.left>0;
+     a.left-=DT;
+     if(early&&a.left<=0){
+       send('strike',a.zones[0]);
+       // Its own bombs sweep up stars too: luring them is a good move.
+       if(a.kind==='bombs')for(const z of a.zones)s.waves.push({x:z.x,y:z.y,r:0,max:z.r+26,hot:true});
+     }
+     if(a.left<=0){
+       if(!a.landed&&a.zones.some(z=>inside(z,s.hero))){a.landed=true;hurt({x:s.hero.x,y:s.hero.y},'boss')}
+       if(a.left<=-strike){
+         k.attack=null;
+         if(!a.landed&&!s.danger){
+           const away=s.hero.x<s.w/2?.64:.36;
+           k.weak={x:s.w*(away+(foeRandom()-.5)*.2),y:s.h*(.3+.1*foeRandom()),left:weakTime,duration:weakTime};
+           send('weak',k.weak);
+         }
+       }
+     }
+     return;
+   }
+   // No new attack while the player is one mistake from the end.
+   if(s.danger||s.fever)return;
+   k.next-=DT;
+   if(k.next<=0){
+     const level=stage(k),order=orders[k.week%orders.length],kind=order[k.turn++%order.length];
+     k.attack={kind,zones:zones(kind,s,level,foeRandom),left:warning,duration:warning};
+     k.next=[3.4,2.7,2.1][level];
+     send('warn',k.attack.zones[0]);
+   }
+ }
+ // A lit mine. Its blast takes stars and urchins, and Pip too when too close.
+ function blast(b){
+   b.gone=true;s.blasts++;
+   s.waves.push({x:b.x,y:b.y,r:0,max:blastRadius+14,hot:true});
+   for(const o of s.items)if(o!==b&&o.spike&&!o.gone&&dist(o,b)<blastRadius){
+     if(o.kind==='mine')o.fuse=Math.min(o.fuse??9,.5);else{o.gone=true;send('break',o)}
+   }
+   if(dist(s.hero,b)<blastRadius-8&&!s.shield&&!s.fever&&!s.riding){send('boom',b);hurt(b,'blast')}
+   else award('blast',b,s.boss?blastPrize*2:blastPrize);
  }
  function catchStar(b,direct){
    b.gone=true;s.stars++;s.streak++;
@@ -2404,7 +2638,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
      }
      return;
    }
-   if(!mission||mission.practice||s.clock<nextShell||s.dash||s.fever||s.tide||s.riding||
+   if(!mission||mission.practice||s.clock<nextShell||s.boss||s.dash||s.fever||s.tide||s.riding||
       mission.active||s.choice||s.dare||s.storm||s.danger||s.shield||s.charge>5||s.stars<10||s.quietUntil>s.clock+10) return;
    if(s.items.some(b=>!b.spike&&b.y<s.h*.56))return;
    s.drift=shells(s,shellRandom,speed());
@@ -2471,6 +2705,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
  function tick(){
    if(s.phase!=='running')return;
    s.clock+=DT;
+   if(s.won&&(s.outro-=DT)<=0){s.phase='over';s.dash=s.queued=null;s.route=[];s.riding=false;send('over',s.hero);return}
    s.shield=s.shield<=DT+1e-9?0:s.shield-DT;
    const recovered=s.danger>0&&s.danger<=DT+1e-9;
    s.danger=recovered?0:Math.max(0,s.danger-DT);
@@ -2491,23 +2726,34 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    }
    for(const w of s.waves)w.r+=waveStep(w.hot);
    for(const b of s.items){
+     if(b.gone)continue;
      const caught=pull(b);
      if(caught===null)b.y-=dy;
+     if(b.kind==='sway')b.x=drift(b,0);
      let hit=Infinity,from=old;
      if(corners)for(const turn of corners){
        hit=Math.min(hit,segment(b,from,turn));from=turn;
      }
      hit=Math.min(hit,segment(b,from,a));
      if(b.spike){
-       if(hit<27){
+       const spines=reach(b);
+       if(b.kind==='mine'&&b.y<=s.h){
+         if(b.fuse===undefined&&s.waves.some(w=>dist(w,b)<=w.r+22)){b.fuse=fuseTime;send('fuse',b)}
+         if(b.fuse!==undefined&&(b.fuse-=DT)<=0){
+           if(b.y>line)blast(b);else b.gone=true;
+           if(s.phase==='over')return;
+           continue;
+         }
+       }
+       if(hit<spines){
          b.gone=true;
          if(s.riding||s.fever||s.shield||mission?.deflect?.(s,b))send('break',b);
          else hurt(b,'spike');
        }else if(b.y<-28)b.gone=true;
        else if(!mission?.practice&&!b.passed){
          if(s.shield||s.fever||s.riding||s.danger===s.mods.recovery)b.close=false;
-         else if(move&&hit<=39&&b.y<=s.h)b.close=true;
-         if(b.close&&dist(b,a)>46){
+         else if(move&&hit<=spines+12&&b.y<=s.h)b.close=true;
+         if(b.close&&dist(b,a)>spines+19){
            b.passed=true;s.grazes++;award('graze',b,s.mods.graze);
          }
        }
@@ -2534,8 +2780,10 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    }
    if(s.tide){
      if((s.tide.left-=DT)<=0)dismiss();
-   }else if(!s.fever&&!s.drift&&!s.choice&&!s.dare&&!s.storm&&mission&&!mission.practice&&!mission.active&&s.clock>=nextTide&&s.clock>=s.quietUntil&&s.score>=16)offer();
+   }else if(!s.fever&&!s.drift&&!s.choice&&!s.dare&&!s.storm&&!s.boss&&mission&&!mission.practice&&!mission.active&&s.clock>=nextTide&&s.clock>=s.quietUntil&&s.score>=16)offer();
    if(deep)veteran();
+   if(s.boss)fight(old,corners);
+   if(s.phase==='over')return;
    mission?.step?.(s,old,dy,DT);
    if(!s.dash&&s.queued){
      const p=s.queued;s.queued=null;go(p);
@@ -2543,15 +2791,16 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
  }
  // Second chance after a rewarded ad: clear the screen and give a few seconds of protection.
  function revive(){
-   if(s.phase!=='over')return false;
+   if(s.phase!=='over'||s.won)return false;
+   if(s.boss){s.boss.attack=s.boss.weak=null;s.boss.next=3}
    s.items=[];s.waves=[];s.dash=s.queued=null;s.route=[];s.riding=false;s.tide=s.ribbon=s.drift=s.choice=s.dare=null;s.storm=0;pendingLight=false;
    s.danger=0;s.shield=2.5;s.loss=null;s.phase='running';next=.6;
    send('recover',s.hero);
    return true;
  }
- return {s,start,tick,go,trace,course,forecast,aim,links,resize,revive};
+ return {s,reach,start,tick,go,trace,course,forecast,aim,links,resize,revive};
 }
-root.RippleRush={create,segment,line,goal,path,routeLimit,routeSpeed,swipeRadius,riseSpeed,rowDelay,grace,recovery,speedCap,depths,zones,stormTime,stormPrize};
+root.RippleRush={create,segment,line,goal,path,routeLimit,routeSpeed,swipeRadius,riseSpeed,rowDelay,grace,recovery,speedCap,depths,zones,stormTime,stormPrize,kinds,fuseTime,blastRadius,blastPrize};
 })(globalThis);
 </script>
 <script>// The swimming pose and the reef hazards are drawn in device pixels.
@@ -3119,6 +3368,7 @@ function create(profile,notify,levels=[0,0,0,0]){
    get ward(){return profile.saved>=marks[1]&&used<=levels[1]}};
  function say(s,msg){m.announce=msg;m.until=s.clock+2.7}
  m.step=(s,old,dy,dt)=>{
+   if(s.boss)return;
    if(!m.active){
      // Leave the first Golden Current uncluttered. Players who have not yet
      // made a streak still get to rescue a hatchling after twelve seconds.
@@ -4032,6 +4282,62 @@ function buzz(kind){
 root.RippleHaptics={buzz,off:false,get available(){return !!H}};
 })(globalThis);
 </script>
+<script>// Things only a phone can do: share sheet, reminders, the store rating window and world rankings.
+// Every call is safe on the web: it does nothing, or falls back to what the browser offers.
+(function(root){
+'use strict';
+const C=root.Capacitor,app=document.body.dataset.app==='ios';
+const platform=app?C?.getPlatform?.()||'ios':'web';
+const plugin=name=>app?C?.Plugins?.[name]||C?.registerPlugin?.(name)||null:null;
+const has=name=>app&&C?.isPluginAvailable?.(name)!==false&&!!plugin(name);
+const link={ios:'https://apps.apple.com/app/id6849211079',android:'https://play.google.com/store/apps/details?id=com.swarmlink.ripple',
+ web:'https://weawestudios.github.io/ripple/play/'}[platform];
+async function share(canvas,text){
+ const words=text+' '+link;
+ try{
+   if(app){
+     const S=plugin('Share'),F=plugin('Filesystem');
+     const file=await F.writeFile({path:'ripple-score.png',data:canvas.toDataURL('image/png').split(',')[1],directory:'CACHE'});
+     await S.share({text:words,files:[file.uri]});return 'shared';
+   }
+   const blob=await new Promise(r=>canvas.toBlob(r,'image/png')),files=[new File([blob],'ripple-score.png',{type:'image/png'})];
+   if(navigator.canShare?.({files})){await navigator.share({files,text:words});return 'shared'}
+   if(navigator.share){await navigator.share({text:words});return 'shared'}
+   await navigator.clipboard.writeText(words);return 'copied';
+ }catch{return ''}
+}
+// One reminder a day at 18:30, for the coming week only. Somebody who stops playing stops hearing from us.
+async function remind(on,compose,skipToday){
+ const L=plugin('LocalNotifications');
+ if(!L)return false;
+ const ids=Array.from({length:7},(_,i)=>({id:701+i}));
+ try{
+   await L.cancel({notifications:ids});
+   if(!on)return false;
+   let state=(await L.checkPermissions()).display;
+   if(state!=='granted'&&on==='ask')state=(await L.requestPermissions()).display;
+   if(state!=='granted')return false;
+   const now=new Date(),list=[];
+   for(let i=0;i<7;i++){
+     const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,18,30);
+     if(at<=now||!i&&skipToday)continue;
+     list.push({id:701+i,...compose(at),schedule:{at,allowWhileIdle:false}});
+   }
+   await L.schedule({notifications:list});return true;
+ }catch{return false}
+}
+// The stores decide whether the window really appears and limit how often.
+function rate(){if(has('InAppReview'))try{plugin('InAppReview').requestReview()?.catch?.(()=>{})}catch{}}
+let signed=false;
+const ranks={
+ get ready(){return signed},
+ async start(){if(!has('RippleRanks'))return false;try{signed=!!(await plugin('RippleRanks').signIn()).ok}catch{signed=false}return signed},
+ submit(board,score){if(signed&&score>0)plugin('RippleRanks').submit({board,score}).catch(()=>{})},
+ show(board){if(signed)plugin('RippleRanks').show({board}).catch(()=>{})}
+};
+root.RippleNative={platform,share,remind,rate,ranks,get reminders(){return has('LocalNotifications')}};
+})(globalThis);
+</script>
 <script>(function(root){
 'use strict';
 const T=globalThis.RippleText||(s=>s);
@@ -4488,6 +4794,30 @@ function draw(data,best,selected,onSelect,onEquip){
 root.Outfits={card,draw,outfitName};
 })(globalThis);
 </script>
+<script>// The picture that goes with a shared score: 1080x1080, drawn from the game's own art.
+(function(root){
+'use strict';
+root.makePostcard=function({score,label,challenge,zone,best,boss,week}){
+ const c=document.createElement('canvas');c.width=c.height=1080;
+ const g=c.getContext('2d'),mid=540;
+ g.fillStyle='#0b3a63';g.fillRect(0,0,1080,1080);
+ try{Seascape.draw(g,1080,1080,zone,1,true,false)}catch{}
+ const shade=g.createLinearGradient(0,0,0,1080);
+ shade.addColorStop(0,'#04142ccc');shade.addColorStop(.45,'#04142c33');shade.addColorStop(1,'#04142cee');
+ g.fillStyle=shade;g.fillRect(0,0,1080,1080);
+ const text=(s,y,size,color)=>{
+   g.font='900 '+size+'px "Trebuchet MS",system-ui,sans-serif';g.textAlign='center';g.lineJoin='round';
+   g.lineWidth=size*.2;g.strokeStyle='#061933';g.strokeText(s,mid,y,980);g.fillStyle=color;g.fillText(s,mid,y,980);
+ };
+ text('RIPPLE',150,120,'#7cffe2');text("PIP'S REEF",212,42,'#ffda69');
+ if(boss)FoeArt.draw(g,'kraken',mid,400,384,384,week);
+ g.imageSmoothingEnabled=false;
+ RushArt.hero(g,boss?mid-250:mid,boss?560:470,boss?224:384,0,true,1,best,RushArt.skin,2);
+ text(label,745,52,'#fff7da');text(String(score),905,170,'#ffda69');text(challenge,1010,54,'#7cffe2');
+ return c;
+};
+})(globalThis);
+</script>
 <script>(function(root){
 'use strict';
 const T=globalThis.RippleText||(s=>s),wrd=TideText;
@@ -4607,13 +4937,25 @@ root.makeRushView=function(canvas,prefs){
    }
    if(name==='restart')entry=.38;
    if(name==='recover'){escape=.52;joy=.6}
-   if(name==='over'){sink=.53;record=escape=joy=0}
+   if(name==='over'&&!s.won){sink=.53;record=escape=joy=0}
    if(name==='record'){record=1.35;joy=.8}
    if(name==='dash'){
      if(!p.trace)trail.push({x:p.x,y:p.y,to:p.to,t:.32});
      return;
    }
    if(name==='hurt'){hit=.25;remaining=0}
+   if(['blast','boom'].includes(name)){
+     rings.push({...p,t:.5,c:'#ffb84a',big:true},{...p,t:.38,c:cream});kick=Math.max(kick,.11);
+     for(let i=0;i<(prefs.low?4:20);i++){
+       const a=i*TAU/20,v=120+random()*160;
+       particles.push({...p,dx:cos(a)*v,dy:sin(a)*v,c:i%3?'#ff8b3d':cream,r:i%2?6:3,t:.3+random()*.25});
+     }
+     if(name==='blast')particles.push({...p,x:cap(p.x,60,s.w-60),dx:0,dy:-50,t:.8,c:gold,label:wrd('bang')+' +'+(s.boss?2:1)*RippleRush.blastPrize,size:19});
+   }
+   if(name==='crit'){rings.push({...p,t:.5,c:gold,big:true});kick=.15;joy=.7;particles.push({...p,dx:0,dy:-60,t:.9,c:gold,label:'−'+Boss.weakPrize+'!',size:28})}
+   if(name==='strike')kick=Math.max(kick,.1);
+   if(name==='rage'){remaining=1.1;notice=wrd('rage');kick=.14}
+   if(name==='bosswin'){remaining=1.6;notice=wrd('bossWon');joy=1.6;kick=.16;for(let i=0;i<(prefs.low?6:40);i++){const a=random()*TAU,v=80+random()*260;particles.push({...p,dx:cos(a)*v,dy:sin(a)*v,c:i%2?gold:'#d58bff',r:i%3?6:3,t:.5+random()*.6})}}
    if(name==='gift'){remaining=1.1;notice=wrd(s.taken.at(-1)+'Pro');rings.push({...p,t:.5,c:mint,big:true});joy=.5}
    if(name==='storm'){remaining=1.2;notice=wrd('storm');rings.push({...p,t:.5,c:'#9fb4ff',big:true})}
    if(name==='stormlost'){remaining=1.2;notice=wrd('stormLost');return}
@@ -4621,11 +4963,11 @@ root.makeRushView=function(canvas,prefs){
    if(name==='record'){remaining=1.12;notice=T('Yeni rekor!')}
    if(name==='perfect'){remaining=.9;notice=T('Kusursuz seri  +3')}
    if(name==='graze')particles.push({...p,x:cap(p.x,85,s.w-85),y:Math.max(84,p.y),dx:0,dy:-45,t:.7,c:mint,label:wrd('pulse')+' +'+s.mods.graze,size:16});
-   if(!s.daily&&['catch','perfect','graze','ribbon','linked','calm'].includes(name)&&RushArt.marks.some(mark=>mark>s.best&&s.score>=mark&&s.score-(name==='perfect'?3:name==='ribbon'?5:name==='graze'?s.mods.graze:name==='calm'?RippleRush.stormPrize:1)<mark)){
+   if(!s.daily&&['catch','perfect','graze','ribbon','linked','calm','blast','crit'].includes(name)&&RushArt.marks.some(mark=>mark>s.best&&s.score>=mark&&s.score-(name==='perfect'?3:name==='ribbon'?5:name==='graze'?s.mods.graze:name==='calm'?RippleRush.stormPrize:name==='blast'?RippleRush.blastPrize:1)<mark)){
      remaining=1.2;notice=T('Yeni taç!');
    }
    if(name==='joined'){remaining=1.12;notice=T('Yeni dost!')}
-   if(!['catch','hurt','break','rush','rescue','joined','pearl','record','perfect','gift','calm'].includes(name))return;
+   if(!['catch','hurt','break','rush','rescue','joined','pearl','record','perfect','gift','calm','crit'].includes(name))return;
    const c=name==='hurt'?red:name==='break'?mint:['rescue','joined','pearl'].includes(name)?'#ff99ec':gold;
    for(let i=0;i<(prefs.low?3:name==='rush'?14:name==='catch'?10:11);i++){
      const a=random()*TAU,v=56+random()*167;
@@ -4705,6 +5047,82 @@ root.makeRushView=function(canvas,prefs){
    }
    g.globalAlpha=1;rect(0,line+4,w,5,'#0a1b3c');rect(0,line+4,w*s.storm/RippleRush.stormTime,5,'#9fb4ff');
    g.restore();
+ }
+ // The Kraken stays behind stars and urchins near the surface.
+ function showBoss(s,t){
+   const k=s.boss,{w,h}=s,size=Math.min(210,w*.46),angry=Boss.stage(k);
+   const x=w/2+(prefs.low?0:sin(t*(.7+angry*.35))*w*.1),fall=s.won?1-s.outro/1.7:0;
+   const y=line+size*.44+(prefs.low?0:sin(t*2)*5)+fall*h*.5;
+   g.save();
+   g.globalAlpha=s.won?Math.max(0,1-fall):.88;
+   if(angry)glow(x,y,size*.7,angry===2?'#ff3b5c66':'#ff8a3b44');
+   if(!prefs.low&&k.hit)g.translate(sin(t*90)*4,0);
+   FoeArt.draw(g,'kraken',x,y,size,size,k.week);
+   if(k.hit&&!prefs.low){g.globalAlpha=k.hit*2;ring(x,y,size*.42,cream,4)}
+   g.restore();
+   const bw=w-28,f=k.hp/k.max;
+   rect(12,line+5,bw+4,13,ink);rect(14,line+7,bw,9,'#3a1838');rect(14,line+7,bw*f,9,angry===2?red:angry?'#ff9a4a':'#c86bff');
+   for(const m of [.33,.66])rect(14+bw*m,line+7,2,9,ink);
+ }
+ function showAttack(s,t){
+   const spot=s.boss.weak;
+   if(spot){
+     const {x,y}=spot,r=30+(prefs.low?0:sin(t*7)*3);
+     glow(x,y,62,'#ffda62bb');g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle='#3a1838cc';g.fill();
+     ring(x,y,r,ink,6);ring(x,y,r,'#ffda6255',3);
+     g.beginPath();g.arc(x,y,r,-TAU/4,TAU*(spot.left/spot.duration-.25));g.strokeStyle=gold;g.lineWidth=4;g.stroke();
+     FoeArt.draw(g,'kraken',x,y,44,44,s.boss.week);
+     text(x,y+52,'−'+Boss.weakPrize,20,gold);
+   }
+   const a=s.boss.attack;
+   if(!a)return;
+   const f=1-Math.max(0,a.left)/a.duration,hot=a.left<=0,blink=prefs.low||f<.7||sin(t*30)>0;
+   for(const z of a.zones){
+     g.save();
+     if(z.r){
+       g.beginPath();g.arc(z.x,z.y,z.r,0,TAU);g.fillStyle=hot?'#ffb84acc':'#ff2f562e';g.fill();
+       if(!hot){g.beginPath();g.arc(z.x,z.y,z.r*f,0,TAU);g.fillStyle='#ff2f5644';g.fill()}
+       if(blink)ring(z.x,z.y,z.r,hot?cream:red,3);
+       if(!hot)FoeArt.draw(g,'mine',z.x,z.y,46);
+     }else{
+       const down=z.h>z.w;
+       rect(z.x,z.y,z.w,z.h,hot?'#ff2f5677':'#ff2f562b');
+       if(!hot)rect(z.x,z.y,down?z.w:z.w*f,down?z.h*f:z.h,'#ff2f5633');
+       if(blink){g.strokeStyle=red;g.lineWidth=3;g.setLineDash([12,8]);g.strokeRect(z.x+1.5,z.y+1.5,z.w-3,z.h-3);g.setLineDash([])}
+       // A tip shows where it comes from; the whole arm lands with the strike.
+       const long=down?z.h:z.w,wide=down?z.w:z.h,show=hot?1:.1+.06*f;
+       g.beginPath();g.rect(z.x,z.y,z.w,z.h);g.clip();
+       g.translate(down?z.x+z.w/2:z.x,down?z.y+z.h:z.y+z.h/2);
+       if(!down)g.rotate(Math.PI/2);
+       FoeArt.draw(g,'tentacle',0,-long*(show-.5),wide*1.25,long,s.boss.week);
+     }
+     g.restore();
+   }
+ }
+ // Urchin kinds: same danger, different habit. Red marks always mean "do not touch".
+ function foe(b,t,near,game){
+   const {x,y}=b,low=prefs.low;
+   if(!b.kind){RushArt.urchin(g,x,y,52,t,low,near);return}
+   if(b.kind==='sway'){
+     g.save();g.globalAlpha=.55;g.lineCap='round';g.setLineDash([1,8]);
+     ray({x:b.ox-b.amp,y},{x:b.ox+b.amp,y},'#ff7a5c',3);g.restore();
+     if(!FoeArt.draw(g,'sway',x,y,58))RushArt.urchin(g,x,y,52,t,low,near);
+   }else if(b.kind==='swell'){
+     const r=game.reach(b);
+     ring(x,y,41,'#ffd24a33',1.5);
+     if(!FoeArt.draw(g,'swell',x,y,r*2.05))RushArt.urchin(g,x,y,r*1.9,t,low,near);
+   }else{
+     const lit=b.fuse!==undefined;
+     if(lit){
+       const f=1-b.fuse/RippleRush.fuseTime,R=RippleRush.blastRadius;
+       g.beginPath();g.arc(x,y,R,0,TAU);g.fillStyle='#ff2f5626';g.fill();
+       g.beginPath();g.arc(x,y,R*Math.min(1,f),0,TAU);g.fillStyle='#ff2f5633';g.fill();
+       ring(x,y,R,red,3);
+     }
+     const jump=lit&&!low?sin(t*70)*2:0;
+     if(!FoeArt.draw(g,'mine',x+jump,y,lit&&!low?58+sin(t*30)*4:54))RushArt.urchin(g,x,y,52,t,low,near);
+     if(lit)glow(x-4,y,20,'#ffce3bcc');
+   }
  }
  function showShells(s,t,stroke,game){
    const d=s.drift,age=s.clock-d.start;
@@ -4898,6 +5316,7 @@ root.makeRushView=function(canvas,prefs){
      g.translate(sin(t*93)*shake,cos(t*71)*shake);
    }
    if(s.storm)showStorm(s,t);
+   if(s.boss){showBoss(s,t);showAttack(s,t)}
    if(mission.active)showRescue(mission.active,t,low);
    if(s.tide)flow(s.tide,low?0:s.clock,false);
    const target=aim&&!stroke&&s.phase!=='over'&&!lesson&&(!ready||aim.follow)?game.aim(aim):null;
@@ -4978,9 +5397,9 @@ root.makeRushView=function(canvas,prefs){
      if(b.gone||b.y>h+27)continue;
      const {x,y,id}=b,a=t*2.1+id*3.1;
      if(b.spike){
-       const near=!shield&&(target?.risk===b||dist(hero,b)<79);
+       const near=!shield&&(target?.risk===b||dist(hero,b)<game.reach(b)+52);
        if(near)glow(x,y,40,'#ff2756ab');
-       glow(x,y,35,near?'#ff44656b':'#0a102dce');RushArt.urchin(g,x,y,52,t,low,near);
+       glow(x,y,35,near?'#ff44656b':'#0a102dce');foe(b,t,near,game);
      }else{
        const alert=y<line+80;
        if(alert){rect(x-1,line,2,y-line,'#ff73819c');ring(x,y,27,red,2)}
@@ -5007,14 +5426,15 @@ root.makeRushView=function(canvas,prefs){
      ring(hero.x,hero.y,31,hot?gold:mint,3);
      if(hot)ring(hero.x,hero.y,57,'#ffeb6b88',2);
    }
-   const failed=s.phase==='over',mood=failed?4:s.danger&&!shield?3:joy?2:s.dash?5:0;
+   const failed=s.phase==='over'&&!s.won,mood=failed?4:s.danger&&!shield?3:joy?2:s.dash?5:0;
    if(s.loss&&(failed||hit)){
      const {x,y,why}=s.loss;
      g.save();g.globalAlpha=failed?.94:hit*3.5;
      if(why==='miss'){
        rect(x-25,line-3,50,6,red);
        shine(x,line,10,cream);
-     }else RushArt.urchin(g,x,y,47,t,low,true);
+     }else if(why==='blast')FoeArt.draw(g,'mine',x,y,54);
+     else if(why==='spike')RushArt.urchin(g,x,y,47,t,low,true);
      ring(x,y,low?29:27+(failed?.53-sink:.25-hit)*44,red,3);
      g.restore();
    }
@@ -5091,12 +5511,16 @@ const T=globalThis.RippleText||(s=>s);
 const t=TideText;
 const $=id=>document.getElementById(id);
 const snd=RippleSound,board=$('board'),menu=$('menu'),sea=$('sea').getContext('2d');
-const key='ripple.current.v1',prefs={seen:0,music:true,sfx:true,musicVolume:76,fxVolume:80,low:matchMedia('(prefers-reduced-motion: reduce)').matches,shake:55};
+const key='ripple.current.v1',prefs={seen:0,music:true,sfx:true,known:0,remind:false,asked:false,rated:0,runs:0,musicVolume:76,fxVolume:80,low:matchMedia('(prefers-reduced-motion: reduce)').matches,shake:55};
 let best=0,saved=true,profile=School.read(),mission;
 const lagoon=$('lagoon');
 let ocean=Ocean.read(null,0),selected=0,reefTime=0;
 let reefAction=null;
 let daily=false,tide=Gifts.read(null),giftSlow=0;
+// The weekly Kraken. foe is the stored week, fighting marks a boss run, counts whether this fight is for the prize.
+let foe=Boss.read(null),fighting=false,counts=false,bossPaid=false;
+let kindTip=null,tipped=new Set(),dayJustWon=false;
+const NV=RippleNative;
 let growth=Growth.read(null),lastEarn=0,growNote=false,found=1,discovery=null;
 // One rewarded second chance per run; shell doubling once per run end.
 let revived=false,shellsDoubled=false,paid=0,banked=0;
@@ -5115,7 +5539,8 @@ try{
  if(Number.isSafeInteger(data?.found)&&data.found>=1)found=Math.min(RippleRush.zones.length,data.found);
  if(Number.isSafeInteger(data?.best)&&data.best>=0)best=data.best;
  journey=Journey.read(data?.journey,best,profile.saved,Voyage.log.stars,Voyage.log.streak);
- for(const k of ['music','sfx','low'])if(typeof data?.[k]==='boolean')prefs[k]=data[k];
+ for(const k of ['known','rated','runs'])if(Number.isSafeInteger(data?.[k])&&data[k]>=0)prefs[k]=data[k];
+ for(const k of ['music','sfx','low','remind','asked'])if(typeof data?.[k]==='boolean')prefs[k]=data[k];
  if(Number.isSafeInteger(data?.seen)&&data.seen>=0)prefs.seen=Math.min(4,data.seen);
  for(const [k,flag] of [['musicVolume','music'],['fxVolume','sfx']]){
    if(!prefs[flag])prefs[k]=0;
@@ -5125,12 +5550,23 @@ try{
 const tideKey='ripple.daily.v1';
 try{tide=Gifts.read(JSON.parse(localStorage.getItem(tideKey)),undefined,best)}catch{}
 function saveTide(){try{Gifts.merge(tide,JSON.parse(localStorage.getItem(tideKey)))}catch{}try{localStorage.setItem(tideKey,JSON.stringify(tide))}catch{}}
+const foeKey='ripple.boss.v1';
+try{foe=Boss.read(JSON.parse(localStorage.getItem(foeKey)))}catch{}
+function saveFoe(){
+ if(fighting&&counts&&game?.s.boss&&!foe.done&&game.s.boss.week===foe.week)foe.hp=Math.min(foe.hp,Math.max(1,game.s.boss.hp));
+ try{Boss.merge(foe,JSON.parse(localStorage.getItem(foeKey)))}catch{}
+ try{localStorage.setItem(foeKey,JSON.stringify(foe))}catch{}
+}
+const thisWeek=()=>foe=Boss.read(foe);
+const rival=()=>best>=Boss.minBest;
+// Reminders name the day's rule; Mondays bring the Kraken back.
+const plan=(on=prefs.remind)=>NV.remind(on,at=>({title:'Ripple',body:at.getDay()===1&&rival()?t('noteBoss'):t('daily')+': '+t('rule_'+Gifts.rule(Gifts.dayOf(at)).id)}),tide.paid);
 // The day can change while the app stays open. A run in progress keeps its own day.
 const today=()=>tide=Gifts.read(tide,undefined,best);
 const veteran=()=>best>=Gifts.dailyBest;
 RushArt.hat=journey.hat;
 function save(){
- saveTide();
+ saveTide();saveFoe();
  try{
    const other=JSON.parse(localStorage.getItem(key)||'{}');
    if(other?.tutorial===true)trained=true;
@@ -5160,7 +5596,7 @@ function settings(){
  prefs.music=prefs.musicVolume>0;prefs.sfx=prefs.fxVolume>0;
  snd.set(prefs.music,prefs.sfx,prefs.musicVolume,prefs.fxVolume);
  $('listen').disabled=!prefs.music&&!prefs.sfx;
- for(const el of $('settings').querySelectorAll('input')){
+ for(const el of $('settings').querySelectorAll('[data-level],[data-pref]')){
    const k=el.dataset.level;
    if(k){el.value=prefs[k];setText(k,prefs[k]?percent(prefs[k]):T('Kapalı'))}
    else el.checked=prefs[el.dataset.pref];
@@ -5212,6 +5648,17 @@ function updateHome(){
    setText('dailyBest',tide.paid?'★ '+tide.best:tide.best+'/'+tide.target);
    $('homeDaily').classList.toggle('fresh',!tide.paid);
  }
+ $('homeBoss').hidden=!rival();$('events').classList.toggle('both',veteran()&&rival());
+ if(rival()){
+   thisWeek();
+   const art=$('homeBoss').querySelector('canvas').getContext('2d');
+   art.clearRect(0,0,96,96);
+   if(!FoeArt.draw(art,'kraken',48,48,96,96,foe.week))setTimeout(()=>{if(splash)updateHome()},120);
+   setText('bossName',t('boss'));setText('bossRule',foe.done?'★ '+t('bossDone'):t('bossLeft',foe.hp));
+   $('homeBoss').classList.toggle('fresh',!foe.done);
+   setText('dailyRule',tide.paid?'★ '+tide.best+(tide.step?'  ·  '+t('steps',tide.step):''):t('goal')+' '+tide.best+'/'+tide.target);
+ }
+ $('splashBest').disabled=!NV.ranks.ready;$('splashBest').title=NV.ranks.ready?t('ranks'):'';
  Outfits.card($('homeRoute'),journey,best,Journey.level(journey)>journey.seen?Journey.level(journey):0);
 }
 function drawGarden(){
@@ -5388,6 +5835,10 @@ function hint(s){
  }
  if(s.phase==='over')return RippleRush.zones[s.tempo-1];
  if(s.danger&&s.phase==='running')return s.shield||s.fever?T('Kalkan açık'):s.loss?.why==='miss'?T('Önce çizgiye en yakın yıldızı al.'):T('Dikenin çevresinden bir yol çiz.');
+ if(s.boss&&!s.won&&(s.boss.attack||s.clock<9))return t(s.boss.attack?'warn_slam':'rule_boss');
+ if(s.won)return t('bossWon');
+ if(s.boss?.weak)return t('weak');
+ if(kindTip&&s.clock<kindTip.until)return t('kind_'+kindTip.kind);
  if(s.choice)return t('pick');
  if(s.dare)return t('dare');
  if(s.storm)return t('storm')+'  '+Math.ceil(s.storm);
@@ -5396,7 +5847,7 @@ function hint(s){
  if(s.riding)return T('Akıntıdasın! Rotayı değiştirmek için dokun.');
  if(s.tide?.kind==='stream')return T('Turkuaz oka dokun. Akıntıyla dikenleri kır!');
  if(s.tide)return s.tide.active?T('Girdap yıldızları topluyor. Yüzmeye devam et!'):T('Mor girdaba dokun. Yakındaki yıldızları çeksin!');
- if(daily&&(s.phase==='ready'||s.clock<5))return t('rule_'+s.daily);
+ if((daily||fighting)&&(s.phase==='ready'||s.clock<5))return t('rule_'+s.daily);
  if(s.phase==='ready')return t('readyTip');
  if(mission.active){
    const n=mission.active.pearls.filter(p=>!p.taken).length;
@@ -5422,23 +5873,31 @@ function hint(s){
 }
 function update(){
  const s=game.s,hot=s.fever>0;
+ // Explain each new kind of urchin the first two times it swims in.
+ if(!lesson&&s.phase==='running'&&!(s.boss&&(s.boss.attack||s.boss.weak||s.clock<9))&&!(kindTip&&s.clock<kindTip.until)){
+   const at=RippleRush.kinds.findIndex(([k],i)=>!(prefs.known&4**i*2)&&!tipped.has(k)&&s.items.some(b=>b.kind===k&&b.y<s.h));
+   if(at>=0){
+     const bit=4**at;prefs.known|=prefs.known&bit?bit*2:bit;
+     kindTip={kind:RippleRush.kinds[at][0],until:s.clock+4};tipped.add(kindTip.kind);
+   }
+ }
  const gap=!lesson&&s.phase==='running'&&s.best>0?s.best-s.score:-1;
  snd.adapt(s.tempo-1,gap,!lesson&&s.phase==='running',s.phase==='running'&&s.danger>0&&!s.shield&&!hot);
- $('record').classList.toggle('close',gap>=0&&gap<=10);
+ $('record').classList.toggle('close',s.boss?s.boss.hp<=20:gap>=0&&gap<=10);
  $('hud').classList.toggle('longScore',Math.max(s.best,s.score)>999);
  // After overtaking the record (or with no record yet), show a reachable
  // score to chase. The actual record is always on the shore and result.
  const quota=daily&&!tide.paid&&!lesson;
  const chase=quota||!lesson&&s.phase==='running'&&s.score>s.best;
  const crown=quota?tide.target:RushArt.marks.find(m=>m>s.score)||100*(1+Math.floor(s.score/100));
- setText('score',s.score);setText('best',chase?crown:Math.max(s.best,s.score));
+ setText('score',s.score);setText('best',s.boss?s.boss.hp:chase?crown:Math.max(s.best,s.score));
  setText('charge',hot?s.fever.toFixed(1).replace('.',en?'.':',')+T(' sn'):s.charge+'/'+s.mods.goal);
  setText('label',hot?T('Koruma'):T('Altın Akıntı'));
  $('meter').classList.toggle('hot',hot);
  $('fill').style.width=Math.min(1,hot?s.fever/s.mods.fever:s.charge/s.mods.goal)*100+'%';
  const ahead=s.score>s.best&&s.best>0;
  $('bestTitle').classList.toggle('ahead',ahead);
- setText('bestTitle',chase?t('goal'):ahead?T('Yeni!'):gap>=0&&gap<10?T('Son ')+(gap+1):T('Rekor'));
+ setText('bestTitle',s.boss?t('boss'):chase?t('goal'):ahead?T('Yeni!'):gap>=0&&gap<10?T('Son ')+(gap+1):T('Rekor'));
  const safe=s.shield>0||hot;
  $('status').classList.toggle('danger',!!s.danger&&!safe);
  // Whole-screen warning: the edges pulse red, faster as the risk timer runs out.
@@ -5452,7 +5911,7 @@ function update(){
  $('mission').classList.toggle('notify',!lesson&&!!reefNews()&&s.phase!=='running');
  $('familyTrack').firstElementChild.style.width=(f.goal?100*f.progress/f.goal:100)+'%';
  const tip=hint(s);setText('hint',tip);
- $('hint').classList.toggle('bright',!!(s.choice||s.dare||s.storm||s.ribbon||s.drift||mission.active||toastTime>s.clock));
+ $('hint').classList.toggle('bright',!!(s.boss?.attack||s.boss?.weak||kindTip&&s.clock<kindTip.until||s.choice||s.dare||s.storm||s.ribbon||s.drift||mission.active||toastTime>s.clock));
  if(discovery&&tip.startsWith(T('Yeni bölge keşfedildi: '))&&!$('hint').querySelector('.ico'))$('hint').insertAdjacentHTML('beforeend',icon('pearl'));
  if(lesson){
    setText('bestTitle',T('Adım'));setText('best',(lesson.index+1)+'/4');
@@ -5491,7 +5950,7 @@ function event(name,p,s){
    update();return;
  }
  view.feedback(name,p,s);
- RippleHaptics.buzz(({catch:'tick',graze:'tick',gift:'win',storm:'heavy',calm:'win',light:'tick',linked:'tick',perfect:'medium',rush:'medium',ribbon:'win',record:'win',rescue:'win',joined:'win',hurt:'heavy',over:'fail',break:'tick'})[name]);
+ RippleHaptics.buzz(({catch:'tick',graze:'tick',gift:'win',storm:'heavy',calm:'win',blast:'heavy',boom:'heavy',strike:'medium',warn:'tick',rage:'heavy',bosswin:'win',crit:'heavy',light:'tick',linked:'tick',perfect:'medium',rush:'medium',ribbon:'win',record:'win',rescue:'win',joined:'win',hurt:'heavy',over:s.won?'win':'fail',break:'tick'})[name]);
  if(['catch','light','ribbon','linked','graze','perfect','joined','rescue'].includes(name)){
    const before=Journey.level(journey);
    Journey.track(journey,name,s,profile.saved);
@@ -5524,7 +5983,19 @@ function event(name,p,s){
  }
  if(name==='rescue'&&profile.saved>School.marks.at(-1))growth.shells+=School.goldenShells;
  if(name==='rescue'||name==='joined')save();
+ if(name==='bosswin'){
+   thisWeek();saveFoe();
+   // A fight that runs past Sunday midnight still pays for the week it began in.
+   const week=s.boss.week;
+   if(counts&&foe.last<week){
+     foe.last=week;foe.wins++;
+     if(foe.week===week){foe.done=true;foe.hp=0}
+     bossPaid=true;
+     growth.shells+=Boss.prize;s.shells+=Boss.prize;ocean.extra=(ocean.extra||0)+1;save();
+   }
+ }
  if(name==='over'){
+   prefs.runs++;
    endedAt=elapsed;aim=null;held=null;
    // After a second chance only the shells earned since the first ending are added.
    const earned=Math.max(0,Growth.earn(s.score,mission.total)-paid);
@@ -5532,24 +6003,26 @@ function event(name,p,s){
    lastEarn=earned+s.shells-banked;banked=s.shells;
    save();
  }else{
-   const sound={offer:'tap',stream:'wave',vortex:'pull',break:'pop',appear:'tap',choice:'echo',dare:'tap',gift:'buy',storm:'wave',stormlost:'drift',calm:'tier',pearl:'echo',joined:'win'}[name]||name;
+   const sound={weak:'echo',crit:'star',blast:'zap',boom:'zap',fuse:'tap',warn:'tap',strike:'wave',rage:'pull',bosswin:'win',offer:'tap',stream:'wave',vortex:'pull',break:'pop',appear:'tap',choice:'echo',dare:'tap',gift:'buy',storm:'wave',stormlost:'drift',calm:'tier',pearl:'echo',joined:'win'}[name]||name;
    if(name!=='expired')snd.play(sound,name==='light'?s.ribbon?.count:name==='shell'?s.drift.count:s.streak,(p.x/s.w-.5)*1.35);
  }
- if(['catch','graze','perfect','ribbon','linked','calm'].includes(name)&&!mission.practice&&s.tempo>found){
+ if(['catch','graze','perfect','ribbon','linked','calm','blast','crit'].includes(name)&&!mission.practice&&s.tempo>found){
    found=s.tempo;discovery={zone:found,until:s.clock+4.5};
    ocean.extra=(ocean.extra||0)+1;growth.shells+=10*found;
    snd.play('tier');save();
    if(!prefs.low){const el=$('hint');el.classList.remove('found');void el.offsetWidth;el.classList.add('found')}
  }
- if(['catch','graze','perfect','ribbon','linked','calm'].includes(name)){
+ if(['catch','graze','perfect','ribbon','linked','calm','blast','crit'].includes(name)){
    if(daily){
      tide.best=Math.max(tide.best,s.score);
      if(!tide.paid&&s.score>=tide.target&&(saveTide(),!tide.paid)){
        const pay=Gifts.prize(tide.wins++);
+       tide.step=Gifts.climb(tide.step,tide.last,tide.day);
+       const pearl=tide.step%Gifts.pearlEvery===0;if(pearl)ocean.extra=(ocean.extra||0)+1;
        tide.paid=true;tide.last=tide.day;growth.shells+=pay;s.shells+=pay;save();
-       lastGoal=t('dayWon')+'  ·  +'+pay;toastTime=s.clock+4;snd.play('tier');
+       dayJustWon=true;plan();lastGoal=pearl?t('stepPearl',tide.step):t('dayWon')+'  ·  +'+pay;toastTime=s.clock+4;snd.play('tier');
      }
-   }else if(s.score>best){best=s.score;if(best%10===0)save()}
+   }else if(!fighting&&s.score>best){best=s.score;if(best%10===0)save()}
    if(!prefs.low){
      const el=$('score');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
    }
@@ -5625,15 +6098,20 @@ function draw(){
 }
 function newRun(retry=false){
  lastEarn=0;discovery=null;revived=false;shellsDoubled=false;paid=banked=0;
- wonHat=0;toastTime=0;lastGoal='';
+ wonHat=0;toastTime=0;lastGoal='';kindTip=null;tipped.clear();dayJustWon=bossPaid=false;
  mission=School.create(profile,event,ocean.levels);
  mission.guideLights=journey.light<5;
  if(journey.buddy>=0&&journey.buddy<School.stage(profile.saved).level)mission.preferred=journey.buddy;
  const rule=daily&&Gifts.rule(today().day);
  mission.deep=best>=Gifts.minBest;mission.storms=best>=Gifts.stormBest;
  if(rule){mission.rule={...rule};delete mission.rule.id;mission.crown=best}
+ if(fighting){
+   thisWeek();counts=!foe.done;
+   mission.boss=Boss.enter(foe);mission.deep=mission.storms=false;mission.crown=best;
+ }
  game=RippleRush.create(portrait,daily?tide.best:best,daily?Gifts.seed(tide.day):undefined,event,mission);
  if(rule)game.s.daily=rule.id;
+ if(fighting)game.s.daily='boss';
  game.resize(portrait,fieldHeight);
  nextSlow=0;
  held=aim=null;keyboard=false;lag=0;previous=0;view.clear();
@@ -5653,6 +6131,11 @@ function dialog(over){
  $('pearlAd').hidden=!over||!mission.bonus?.won||mission.doubled||!RippleAds.available();
  $('revive').hidden=!over||!canRevive();
  $('shellAd').hidden=!over||!$('pearlAd').hidden||!$('revive').hidden||shellsDoubled||lastEarn<1||!RippleAds.available();
+ $('remind').hidden=!over||!NV.reminders||prefs.remind||prefs.asked||!daily||!dayJustWon;
+ $('remind').textContent=t('remindAsk');
+ $('share').hidden=!over||!$('remind').hidden||s.score<20;
+ $('share').innerHTML=icon('share')+' '+t('share');
+ $('remindRow').hidden=!NV.reminders||!veteran();$('remindRow').firstElementChild.textContent=t('reminder');$('remindBox').checked=prefs.remind;
  $('shellAd').innerHTML='▶ '+T('Reklam izle · Kabukları ikiye katla')+' · +'+shells(lastEarn);
  if(!$('bonus').hidden){
    const whale=ocean.freed%2;
@@ -5668,33 +6151,42 @@ function dialog(over){
  setText('learn',lesson?T('Öğreticiden çık'):T('Öğreticiyi başlat'));
  $('settings').hidden=over;$('summary').hidden=!over;$('storage').hidden=saved;
  if(over){
-   const record=s.score>s.best;
-   const reward=!daily&&RushArt.marks.some(n=>n>s.best&&n<=s.score);
+   const record=!fighting&&s.score>s.best&&!(daily&&!s.best);
+   const reward=!daily&&!fighting&&RushArt.marks.some(n=>n>s.best&&n<=s.score);
    const result=reward?T('Yeni taç'):record?T('Yeni rekor'):RippleRush.zones[s.tempo-1];
-   setText('result',daily?t('daily')+'  ·  '+t('dayBest',tide.best):result);$('total').querySelector('strong').textContent=s.score;
+   setText('result',fighting?t('boss')+'  ·  '+(s.won?t('bossDone'):t('bossLeft',s.boss.hp)):daily?t('daily')+'  ·  '+t('dayBest',tide.best):result);$('total').querySelector('strong').textContent=s.score;
      menu.classList.toggle('bigScore',s.score>=1000);
    setText('runBest',daily?tide.best:best);setText('runChain',s.longest);setText('runBonus','+'+s.bonus);
    Seascape.summary($('seascape'),s.tempo-1);
    menu.classList.toggle('personal',record);
    const ctx=$('pip').getContext('2d');
-   ctx.clearRect(0,0,96,96);RushArt.hero(ctx,48,58,80,0,true,1,best,RushArt.skin,record||mission.bonus?.won?2:0);
+   ctx.clearRect(0,0,96,96);RushArt.hero(ctx,48,58,80,0,true,1,best,RushArt.skin,record||s.won||mission.bonus?.won?2:0);
    const mark=RushArt.marks.find(n=>n>best);
    const gap=s.best-s.score+1;
-   const spike=s.loss.why==='spike';
-   const cause=spike?T('Dikene çarptın'):T('Bir yıldız kaçtı');
+   const why=s.loss?.why,spike=why==='spike';
+   const cause=why==='blast'||why==='boss'?t('hit_'+why):spike?T('Dikene çarptın'):T('Bir yıldız kaçtı');
    let headline=cause;
    if(mission.joined!==undefined)headline=School.names[mission.joined]+T(' ekibe katıldı!');
    else if(mission.bonus)headline=mission.bonus.won?T('Kurtardın!'):T('Süre doldu');
+   else if(s.won)headline=t('bossWon');
+   else if(fighting)headline=cause;
    else if(!record&&s.best&&gap<=8)headline=T('Yeni rekora ')+gap+T(' puan kaldı');
    else if(record&&mark&&!daily)headline=T('Sonraki taç ')+mark+T(' puanda');
    else if(record)headline=T('Rekorunu ')+(s.score-s.best)+T(' puan artırdın');
    setText('title',headline);
-   const tip=spike?T('Dikenin çevresinden bir yol çiz.'):T('Önce en yukarıdaki yıldızı al.');
+   const tip=why==='blast'?t('tip_blast'):why==='boss'?t('warn_slam'):spike?T('Dikenin çevresinden bir yol çiz.'):T('Önce en yukarıdaki yıldızı al.');
    setText('reason',headline===cause?tip:cause+'.');
+   if(fighting){
+     if(s.won)$('reason').innerHTML=bossPaid?t('bossPaid','+'+shells(Boss.prize)+' '+pearls('+1')):'';
+     else if(counts&&s.boss.week===thisWeek().week)setText('reason',t('bossKeep'));
+   }
    $('go').innerHTML=icon('retry')+t('diveAgain');
+   if(!fighting)NV.ranks.submit(daily?'daily':'best',s.score);
+   // Ask for a rating only on a high note, and rarely.
+   if(record&&!daily&&best>=30&&prefs.runs>=8&&Date.now()-prefs.rated>60*864e5){prefs.rated=Date.now();save();setTimeout(NV.rate,1400)}
    if(mission.joined!==undefined)setText('reason',School.gifts[mission.joined]);
    if(mission.bonus)setText('reason',mission.bonus.won?T('Resifine 1 inci eklendi. Resifim’de bir dostunu güçlendir!'):T('Skorun korundu.'));
-   else snd.play(record?'tier':'fail');
+   else snd.play(record||s.won?'tier':'fail');
  }else{
    setText('title',splash?t('settings'):T('Mola'));
    setText('reason',T('İlk hatada 0,4 saniye korunursun. İlk hatadan 4 saniye geçmeden tekrar dikene çarpar veya yıldız kaçırırsan tur biter.'));
@@ -5710,8 +6202,23 @@ function dialog(over){
 }
  function canRevive(){
    const s=game.s;
-   return s.phase==='over'&&!revived&&!mission.bonus&&!mission.practice&&!lesson&&s.score>=5&&RippleAds.available();
+   return s.phase==='over'&&!s.won&&!revived&&!mission.bonus&&!mission.practice&&!lesson&&s.score>=5&&RippleAds.available();
  }
+ $('share').onclick=async()=>{
+   if(!menu.open)return;
+   const s=game.s,label=fighting?t('boss'):daily?t('daily'):t('high');
+   const points=fighting?mission.boss.hp-s.boss.hp:s.score;
+   const card=makePostcard({score:points,label,challenge:t('beat'),zone:s.tempo-1,best,boss:fighting,week:s.boss?.week});
+   if(await NV.share(card,t(fighting?'shareBoss':daily?'shareDay':'shareText',points))==='copied')$('share').textContent=t('copied');
+ };
+ async function setReminder(on){
+   prefs.asked=true;prefs.remind=on?await plan('ask'):false;
+   if(!on)plan(false);
+   $('remindBox').checked=prefs.remind;save();return prefs.remind;
+ }
+ $('remind').onclick=async()=>{const ok=await setReminder(true);if(ok)$('remind').textContent=t('remindOn');else $('remind').hidden=true};
+ $('remindBox').onchange=e=>{e.stopPropagation();setReminder(e.target.checked)};
+ $('splashBest').onclick=()=>NV.ranks.show('best');
  $('revive').onclick=()=>{
    if(!menu.open||!canRevive())return;
    RippleAds.reward(ok=>{
@@ -5967,14 +6474,17 @@ function closeSplash(e,teach=false){
  else{update();draw()}
 }
 $('playNow').onclick=e=>closeSplash(e);
+$('homeBoss').onclick=e=>{fighting=true;newRun();closeSplash(e)};
 $('homeDaily').onclick=e=>{daily=true;newRun();closeSplash(e)};
 $('splashPip').onclick=e=>closeSplash(e);
 $('toHome').onclick=()=>{
  if(game.s.phase!=='over'||RippleAds.busy)return;
  menu.close();save();splash=true;document.body.classList.add('atHome');
  menu.before(titleScreen);lastDraw=-1;snd.pause(false);
- daily=false;newRun();updateHome();$('playNow').focus({preventScroll:true});
+ daily=fighting=false;newRun();updateHome();$('playNow').focus({preventScroll:true});
 };
+if(prefs.remind)plan();
+NV.ranks.start().then(ok=>{if(!ok)return;NV.ranks.submit('best',best);if(splash)updateHome()});
 requestAnimationFrame(frame);
 })();
 </script>
