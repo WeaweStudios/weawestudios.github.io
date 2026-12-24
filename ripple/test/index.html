@@ -1191,7 +1191,7 @@ arm(g,length,width,t,week=0,mirror=false){
   const [x,r]=spine[j],k=Math.max(1,Math.round(r*.34)),a=x+Math.round(r*.35);
   if(r<2)break;
   // Rounded cups with a dark centre, not square holes.
-  c.fillStyle=cup;c.fillRect(a,j-1,k,k+2);c.fillRect(a-1,j,k+2,k);
+  c.fillStyle=cup;if(k<2)c.fillRect(a,j,2,1);else{c.fillRect(a,j-1,k,k+2);c.fillRect(a-1,j,k+2,k)}
   if(k>1){c.fillStyle=dark;c.fillRect(a+(k>2?1:0),j+(k>2?1:0),Math.max(1,k-2),Math.max(1,k-2))}
  }
  g.save();g.imageSmoothingEnabled=false;if(mirror)g.scale(-1,1);g.drawImage(limb,0,0,w,n,-w*u/2,0,w*u,n*u);g.restore();
@@ -2057,7 +2057,9 @@ root.Gifts={minBest:0,dailyBest:0,stormBest:0,prize,climb,pearlEvery,pairs,pairP
 'use strict';
 const minBest=100,health=250,prize=150,lead=25,warning=1.35,strike=.24;
 // Dodging an attack opens a weak spot for a moment. Swimming into it is worth several stars.
-const weakTime=2.6,weakPrize=6;
+const weakTime=2.6,weakPrize=10;
+// Being caught feeds it, so ignoring the warnings is never the better plan.
+const feast=15;
 const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
 // 1970-01-05 was a Monday. Uses the calendar date, so the week turns at local midnight.
 const weekOf=d=>Math.floor((Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)-4)/7);
@@ -2077,7 +2079,7 @@ function merge(mine,other){
  return mine;
 }
 // A beaten Kraken can be fought again from full health, without a second prize.
-const enter=b=>({hp:b.done?health:b.hp,max:health,week:b.week,lead});
+const enter=b=>({hp:b.done?health:b.hp,low:b.done?health:b.hp,max:health,week:b.week,lead});
 const stage=b=>b.hp>b.max*.66?0:b.hp>b.max*.33?1:2;
 const inside=(z,p)=>z.r?Math.hypot(p.x-z.x,p.y-z.y)<z.r:p.x>z.x&&p.x<z.x+z.w&&p.y>z.y&&p.y<z.y+z.h;
 // The first zone aims at Pip; the others never leave the player without open water.
@@ -2107,7 +2109,7 @@ function zones(kind,s,level,r){
  }
  return list;
 }
-root.Boss={weakTime,weakPrize,minBest:0,health,prize,lead,warning,strike,orders,weekOf,read,merge,enter,stage,inside,zones};
+root.Boss={feast,weakTime,weakPrize,minBest:0,health,prize,lead,warning,strike,orders,weekOf,read,merge,enter,stage,inside,zones};
 })(globalThis);
 </script>
 <script>// Akıntı. Movement, chain reactions and scoring use the same fixed clock.
@@ -2573,7 +2575,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
  function wound(n){
    const k=s.boss,before=globalThis.Boss.stage(k);
    if(s.won)return;
-   k.hp=Math.max(0,k.hp-n);k.hit=.22;
+   k.hp=Math.max(0,k.hp-n);k.low=Math.min(k.low??k.hp,k.hp);k.hit=.22;
    if(!k.hp){
      s.won=true;s.outro=1.7;s.danger=0;k.attack=k.weak=null;
      s.items=s.items.filter(b=>!b.spike);
@@ -2581,7 +2583,7 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
    }else if(globalThis.Boss.stage(k)>before)send('rage',{x:s.w/2,y:s.h*.2});
  }
  function fight(old,corners){
-   const k=s.boss,{zones,inside,orders,stage,warning,strike,weakTime,weakPrize}=globalThis.Boss;
+   const k=s.boss,{zones,inside,orders,stage,warning,strike,weakTime,weakPrize,feast}=globalThis.Boss;
    k.hit=Math.max(0,k.hit-DT);
    if(s.won)return;
    if(k.weak){
@@ -2598,20 +2600,30 @@ function create(portrait,best=0,seed=Math.floor(Math.random()*4294967296),emit=(
        if(a.kind==='bombs')for(const z of a.zones)s.waves.push({x:z.x,y:z.y,r:0,max:z.r+26,hot:true});
      }
      if(a.left<=0){
-       if(!a.landed&&a.zones.some(z=>inside(z,s.hero))){a.landed=true;hurt({x:s.hero.x,y:s.hero.y},'boss')}
+       if(!a.landed&&a.zones.some(z=>inside(z,s.hero))){a.landed=true;
+         if(!s.shield&&!s.fever){k.hp=Math.min(k.max,k.hp+feast);send('feast',{x:s.hero.x,y:s.hero.y})}
+         hurt({x:s.hero.x,y:s.hero.y},'boss');
+       }
        if(a.left<=-strike){
          k.attack=null;
          if(!a.landed&&!s.danger){
+           // Open water on the other side: never on top of an urchin that is passing.
            const away=s.hero.x<s.w/2?.64:.36;
-           k.weak={x:s.w*(away+(foeRandom()-.5)*.2),y:s.h*(.3+.1*foeRandom()),left:weakTime,duration:weakTime};
+           let best=null,room=-1;
+           for(let i=0;i<14;i++){
+             const p={x:s.w*(away+(foeRandom()-.5)*.36),y:s.h*(.27+.2*foeRandom())};
+             const gap=Math.min(130,...s.items.filter(b=>b.spike).map(b=>segment(p,{x:drift(b,0),y:b.y},{x:drift(b,1),y:b.y-speed()})));
+             if(gap>room){room=gap;best=p}
+           }
+           k.weak={...best,left:weakTime,duration:weakTime};
            send('weak',k.weak);
          }
        }
      }
      return;
    }
-   // No new attack while the player is one mistake from the end.
-   if(s.danger||s.fever)return;
+   // No new attack while the player is one mistake from the end, or while the weak spot is open.
+   if(s.danger||s.fever||k.weak)return;
    k.next-=DT;
    if(k.next<=0){
      const level=stage(k),order=orders[k.week%orders.length],kind=order[k.turn++%order.length];
@@ -4990,6 +5002,7 @@ root.makeRushView=function(canvas,prefs){
      if(name==='blast')particles.push({...p,x:cap(p.x,60,s.w-60),dx:0,dy:-50,t:.8,c:gold,label:wrd('bang')+' +'+(s.boss?2:1)*RippleRush.blastPrize,size:19});
    }
    if(name==='crit'){rings.push({...p,t:.5,c:gold,big:true});kick=.15;joy=.7;particles.push({...p,dx:0,dy:-60,t:.9,c:gold,label:'−'+Boss.weakPrize+'!',size:28})}
+   if(name==='feast')particles.push({...p,x:cap(p.x,70,s.w-70),dx:0,dy:-55,t:1.1,c:'#ff9da3',label:wrd('boss')+' +'+Boss.feast,size:21});
    if(name==='strike'){
      kick=Math.max(kick,.1);
      if(s.boss.attack.kind!=='bombs')arms=s.boss.attack.zones.map((z,i)=>({z:{...z},left:side(s,i),own:!i,t:reachTime}));
@@ -5614,7 +5627,7 @@ function saveTide(){try{Gifts.merge(tide,JSON.parse(localStorage.getItem(tideKey
 const foeKey='ripple.boss.v1';
 try{foe=Boss.read(JSON.parse(localStorage.getItem(foeKey)))}catch{}
 function saveFoe(){
- if(fighting&&counts&&game?.s.boss&&!foe.done&&game.s.boss.week===foe.week)foe.hp=Math.min(foe.hp,Math.max(1,game.s.boss.hp));
+ if(fighting&&counts&&game?.s.boss&&!foe.done&&game.s.boss.week===foe.week)foe.hp=Math.min(foe.hp,Math.max(1,game.s.boss.low??game.s.boss.hp));
  try{Boss.merge(foe,JSON.parse(localStorage.getItem(foeKey)))}catch{}
  try{localStorage.setItem(foeKey,JSON.stringify(foe))}catch{}
 }
@@ -6011,7 +6024,7 @@ function event(name,p,s){
    update();return;
  }
  view.feedback(name,p,s);
- RippleHaptics.buzz(({catch:'tick',graze:'tick',gift:'win',storm:'heavy',calm:'win',blast:'heavy',boom:'heavy',strike:'medium',warn:'tick',rage:'heavy',bosswin:'win',crit:'heavy',light:'tick',linked:'tick',perfect:'medium',rush:'medium',ribbon:'win',record:'win',rescue:'win',joined:'win',hurt:'heavy',over:s.won?'win':'fail',break:'tick'})[name]);
+ RippleHaptics.buzz(({catch:'tick',graze:'tick',gift:'win',storm:'heavy',calm:'win',blast:'heavy',boom:'heavy',strike:'medium',warn:'tick',rage:'heavy',bosswin:'win',feast:'fail',crit:'heavy',light:'tick',linked:'tick',perfect:'medium',rush:'medium',ribbon:'win',record:'win',rescue:'win',joined:'win',hurt:'heavy',over:s.won?'win':'fail',break:'tick'})[name]);
  if(['catch','light','ribbon','linked','graze','perfect','joined','rescue'].includes(name)){
    const before=Journey.level(journey);
    Journey.track(journey,name,s,profile.saved);
@@ -6064,7 +6077,7 @@ function event(name,p,s){
    lastEarn=earned+s.shells-banked;banked=s.shells;
    save();
  }else{
-   const sound={weak:'echo',crit:'star',blast:'zap',boom:'zap',fuse:'tap',warn:'tap',strike:'wave',rage:'pull',bosswin:'win',offer:'tap',stream:'wave',vortex:'pull',break:'pop',appear:'tap',choice:'echo',dare:'tap',gift:'buy',storm:'wave',stormlost:'drift',calm:'tier',pearl:'echo',joined:'win'}[name]||name;
+   const sound={weak:'echo',feast:'pull',crit:'star',blast:'zap',boom:'zap',fuse:'tap',warn:'tap',strike:'wave',rage:'pull',bosswin:'win',offer:'tap',stream:'wave',vortex:'pull',break:'pop',appear:'tap',choice:'echo',dare:'tap',gift:'buy',storm:'wave',stormlost:'drift',calm:'tier',pearl:'echo',joined:'win'}[name]||name;
    if(name!=='expired')snd.play(sound,name==='light'?s.ribbon?.count:name==='shell'?s.drift.count:s.streak,(p.x/s.w-.5)*1.35);
  }
  if(['catch','graze','perfect','ribbon','linked','calm','blast','crit'].includes(name)&&!mission.practice&&s.tempo>found){
@@ -6215,7 +6228,7 @@ function dialog(over){
    const record=!fighting&&s.score>s.best&&!(daily&&!s.best);
    const reward=!daily&&!fighting&&RushArt.marks.some(n=>n>s.best&&n<=s.score);
    const result=reward?T('Yeni taç'):record?T('Yeni rekor'):RippleRush.zones[s.tempo-1];
-   setText('result',fighting?t('boss')+'  ·  '+(s.won?t('bossDone'):t('bossLeft',s.boss.hp)):daily?t('daily')+'  ·  '+t('dayBest',tide.best):result);$('total').querySelector('strong').textContent=s.score;
+   setText('result',fighting?t('boss')+'  ·  '+(s.won?t('bossDone'):t('bossLeft',counts?s.boss.low??s.boss.hp:s.boss.hp)):daily?t('daily')+'  ·  '+t('dayBest',tide.best):result);$('total').querySelector('strong').textContent=s.score;
      menu.classList.toggle('bigScore',s.score>=1000);
    setText('runBest',daily?tide.best:best);setText('runChain',s.longest);setText('runBonus','+'+s.bonus);
    Seascape.summary($('seascape'),s.tempo-1);
@@ -6268,7 +6281,7 @@ function dialog(over){
  $('share').onclick=async()=>{
    if(!menu.open)return;
    const s=game.s,label=fighting?t('boss'):daily?t('daily'):t('high');
-   const points=fighting?mission.boss.hp-s.boss.hp:s.score;
+   const points=fighting?mission.boss.hp-(s.boss.low??s.boss.hp):s.score;
    const card=makePostcard({score:points,label,challenge:t('beat'),zone:s.tempo-1,best,boss:fighting,week:s.boss?.week});
    if(await NV.share(card,t(fighting?'shareBoss':daily?'shareDay':'shareText',points))==='copied')$('share').textContent=t('copied');
  };
